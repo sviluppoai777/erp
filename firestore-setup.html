@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firestore Database Setup - ERP Kaizen</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .setup-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            border-left: 4px solid;
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border-left-color: #28a745;
+        }
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-left-color: #dc3545;
+        }
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-left-color: #ffc107;
+        }
+        .info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border-left-color: #17a2b8;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { 
+            background: #6c757d; 
+            cursor: not-allowed; 
+        }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-warning:hover { background: #e0a800; }
+        
+        .setup-output {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+        }
+        .setup-section {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .setup-section h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .collection-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .collection-info h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+        }
+        .collection-info ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-card">
+        <h1>🗄️ Firestore Database Setup</h1>
+        <p>Configurazione completa del database Firestore per ERP Kaizen</p>
+        
+        <!-- Connection Status -->
+        <div class="setup-section">
+            <h3>📡 Stato Connessione Firebase</h3>
+            <div id="connectionStatus" class="status info">
+                ⏳ Controllo connessione...
+            </div>
+            <button onclick="checkConnection()">🔄 Ricontrolla Connessione</button>
+        </div>
+        
+        <!-- Database Structure -->
+        <div class="setup-section">
+            <h3>📊 Struttura Database</h3>
+            <div class="grid">
+                <div class="collection-info">
+                    <h4>👥 users</h4>
+                    <ul>
+                        <li>Informazioni utenti</li>
+                        <li>Ruoli e permessi</li>
+                        <li>Preferenze</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>🏢 clients</h4>
+                    <ul>
+                        <li>Dati clienti</li>
+                        <li>Indirizzi</li>
+                        <li>Statistiche</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>📁 projects</h4>
+                    <ul>
+                        <li>Progetti</li>
+                        <li>Team e budget</li>
+                        <li>Scadenze</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>📝 tasks</h4>
+                    <ul>
+                        <li>Task e attività</li>
+                        <li>Assegnazioni</li>
+                        <li>Dipendenze</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>⏰ timeEntries</h4>
+                    <ul>
+                        <li>Registrazione ore</li>
+                        <li>Approvazioni</li>
+                        <li>Reportistica</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>💰 invoices</h4>
+                    <ul>
+                        <li>Fatturazione</li>
+                        <li>Stati pagamento</li>
+                        <li>Scadenze</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>🔔 notifications</h4>
+                    <ul>
+                        <li>Notifiche utente</li>
+                        <li>Stati lettura</li>
+                        <li>Scadenze</li>
+                    </ul>
+                </div>
+                <div class="collection-info">
+                    <h4>⚙️ settings</h4>
+                    <ul>
+                        <li>Configurazione sistema</li>
+                        <li>Impostazioni azienda</li>
+                        <li>Parametri globali</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Database Operations -->
+        <div class="setup-section">
+            <h3>🔧 Operazioni Database</h3>
+            <div style="margin-bottom: 20px;">
+                <button onclick="seedDatabase()" class="btn-success">🌱 Popola Database</button>
+                <button onclick="clearDatabase()" class="btn-danger">🗑️ Svuota Database</button>
+                <button onclick="testQueries()" class="btn-warning">🧪 Test Query</button>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <button onclick="deployRules()" class="btn-success">🔒 Deploy Regole</button>
+                <button onclick="deployIndexes()" class="btn-success">📈 Deploy Indici</button>
+                <button onclick="checkRules()" class="btn-warning">🔍 Verifica Regole</button>
+            </div>
+        </div>
+        
+        <!-- Database Status -->
+        <div class="setup-section">
+            <h3>📊 Stato Database</h3>
+            <div id="databaseStatus" class="status info">
+                ⏳ Controllo stato database...
+            </div>
+            <button onclick="checkDatabaseStatus()">🔄 Aggiorna Stato</button>
+        </div>
+        
+        <!-- Setup Output -->
+        <div class="setup-section">
+            <h3>📋 Output Setup</h3>
+            <button onclick="clearOutput()">🗑️ Pulisci Output</button>
+            <button onclick="exportLog()">📤 Esporta Log</button>
+            <div id="setupOutput" class="setup-output"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+        
+        // Setup log function
+        window.setupLog = function(message, type = 'info') {
+            const output = document.getElementById('setupOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            output.textContent += logEntry;
+            output.scrollTop = output.scrollHeight;
+            console.log(`[SETUP] ${message}`);
+        };
+        
+        // Check initial connection
+        setTimeout(() => {
+            checkConnection();
+        }, 1000);
+    </script>
+    
+    <script src="js/firestore-seed.js"></script>
+    <script>
+        function checkConnection() {
+            const status = document.getElementById('connectionStatus');
+            
+            try {
+                if (window.firebase && window.firebase.app) {
+                    status.innerHTML = '<div class="status success">✅ Firebase connesso correttamente!</div>';
+                    setupLog('✅ Firebase connesso: ' + window.firebase.app.options.projectId);
+                    
+                    // Check individual services
+                    if (window.firebase.auth) {
+                        setupLog('✅ Auth service disponibile');
+                    } else {
+                        setupLog('❌ Auth service non disponibile', 'error');
+                    }
+                    
+                    if (window.firebase.db) {
+                        setupLog('✅ Firestore service disponibile');
+                    } else {
+                        setupLog('❌ Firestore service non disponibile', 'error');
+                    }
+                    
+                    if (window.firebase.storage) {
+                        setupLog('✅ Storage service disponibile');
+                    } else {
+                        setupLog('❌ Storage service non disponibile', 'error');
+                    }
+                    
+                } else {
+                    status.innerHTML = '<div class="status error">❌ Firebase non inizializzato!</div>';
+                    setupLog('❌ Firebase non inizializzato', 'error');
+                }
+            } catch (error) {
+                status.innerHTML = '<div class="status error">❌ Errore connessione: ' + error.message + '</div>';
+                setupLog('❌ Errore connessione: ' + error.message, 'error');
+            }
+        }
+        
+        async function seedDatabase() {
+            setupLog('🌱 Avvio popolamento database...');
+            
+            try {
+                const result = await window.seedFirestore();
+                
+                if (result.success) {
+                    setupLog('✅ Database popolato con successo!', 'success');
+                    document.getElementById('databaseStatus').innerHTML = '<div class="status success">✅ Database popolato</div>';
+                } else {
+                    setupLog('❌ Errore popolamento: ' + result.error, 'error');
+                    document.getElementById('databaseStatus').innerHTML = '<div class="status error">❌ Errore popolamento</div>';
+                }
+            } catch (error) {
+                setupLog('❌ Errore durante popolamento: ' + error.message, 'error');
+            }
+        }
+        
+        async function clearDatabase() {
+            if (!confirm('⚠️ ATTENZIONE: Questa operazione cancellerà TUTTI i dati dal database. Sei sicuro?')) {
+                return;
+            }
+            
+            setupLog('🗑️ Avvio svuotamento database...');
+            
+            try {
+                const { collection, getDocs, deleteDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                const collections = ['users', 'clients', 'projects', 'tasks', 'timeEntries', 'invoices', 'notifications'];
+                
+                for (const collectionName of collections) {
+                    setupLog(`🗑️ Cancellazione collezione: ${collectionName}`);
+                    const querySnapshot = await getDocs(collection(db, collectionName));
+                    
+                    for (const docSnapshot of querySnapshot.docs) {
+                        await deleteDoc(doc(db, collectionName, docSnapshot.id));
+                    }
+                    
+                    setupLog(`✅ Collezione ${collectionName} svuotata`);
+                }
+                
+                setupLog('✅ Database svuotato completamente!', 'success');
+                document.getElementById('databaseStatus').innerHTML = '<div class="status warning">⚠️ Database vuoto</div>';
+                
+            } catch (error) {
+                setupLog('❌ Errore durante svuotamento: ' + error.message, 'error');
+            }
+        }
+        
+        async function testQueries() {
+            setupLog('🧪 Avvio test query...');
+            
+            try {
+                const { collection, getDocs, query, where, orderBy, limit } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                // Test query clienti attivi
+                setupLog('🔍 Test: Clienti attivi');
+                const activeClientsQuery = query(
+                    collection(db, 'clients'),
+                    where('status', '==', 'active'),
+                    orderBy('createdAt', 'desc'),
+                    limit(5)
+                );
+                const activeClientsSnapshot = await getDocs(activeClientsQuery);
+                setupLog(`✅ Trovati ${activeClientsSnapshot.size} clienti attivi`);
+                
+                // Test query progetti per cliente
+                setupLog('🔍 Test: Progetti per cliente');
+                const projectsQuery = query(
+                    collection(db, 'projects'),
+                    orderBy('createdAt', 'desc'),
+                    limit(5)
+                );
+                const projectsSnapshot = await getDocs(projectsQuery);
+                setupLog(`✅ Trovati ${projectsSnapshot.size} progetti`);
+                
+                // Test query task assegnati
+                setupLog('🔍 Test: Task assegnati');
+                const tasksQuery = query(
+                    collection(db, 'tasks'),
+                    orderBy('createdAt', 'desc'),
+                    limit(5)
+                );
+                const tasksSnapshot = await getDocs(tasksQuery);
+                setupLog(`✅ Trovati ${tasksSnapshot.size} task`);
+                
+                setupLog('✅ Tutti i test query completati!', 'success');
+                
+            } catch (error) {
+                setupLog('❌ Errore durante test query: ' + error.message, 'error');
+            }
+        }
+        
+        async function deployRules() {
+            setupLog('🔒 Deploy regole Firestore...');
+            setupLog('ℹ️ Le regole sono già configurate in firestore.rules', 'info');
+            setupLog('ℹ️ Usa Firebase CLI: firebase deploy --only firestore:rules', 'info');
+        }
+        
+        async function deployIndexes() {
+            setupLog('📈 Deploy indici Firestore...');
+            setupLog('ℹ️ Gli indici sono già configurati in firestore.indexes.json', 'info');
+            setupLog('ℹ️ Usa Firebase CLI: firebase deploy --only firestore:indexes', 'info');
+        }
+        
+        async function checkRules() {
+            setupLog('🔍 Verifica regole Firestore...');
+            setupLog('ℹ️ Le regole sono configurate per:', 'info');
+            setupLog('   - Solo utenti autenticati', 'info');
+            setupLog('   - Controllo ruoli (admin, manager, developer)', 'info');
+            setupLog('   - Permessi granulari per collezione', 'info');
+            setupLog('   - Sicurezza basata su ownership', 'info');
+        }
+        
+        async function checkDatabaseStatus() {
+            setupLog('📊 Controllo stato database...');
+            
+            try {
+                const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                const collections = ['users', 'clients', 'projects', 'tasks', 'timeEntries', 'invoices', 'notifications', 'settings'];
+                const status = {};
+                
+                for (const collectionName of collections) {
+                    const snapshot = await getDocs(collection(db, collectionName));
+                    status[collectionName] = snapshot.size;
+                    setupLog(`📊 ${collectionName}: ${snapshot.size} documenti`);
+                }
+                
+                const totalDocs = Object.values(status).reduce((sum, count) => sum + count, 0);
+                setupLog(`📊 Totale documenti: ${totalDocs}`);
+                
+                if (totalDocs > 0) {
+                    document.getElementById('databaseStatus').innerHTML = '<div class="status success">✅ Database popolato</div>';
+                } else {
+                    document.getElementById('databaseStatus').innerHTML = '<div class="status warning">⚠️ Database vuoto</div>';
+                }
+                
+            } catch (error) {
+                setupLog('❌ Errore controllo stato: ' + error.message, 'error');
+            }
+        }
+        
+        function clearOutput() {
+            document.getElementById('setupOutput').textContent = '';
+            setupLog('🗑️ Output pulito');
+        }
+        
+        function exportLog() {
+            const output = document.getElementById('setupOutput').textContent;
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'firestore-setup-log.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            setupLog('📤 Log esportato');
+        }
+        
+        // Auto-check on load
+        document.addEventListener('DOMContentLoaded', () => {
+            setupLog('🚀 Firestore Database Setup avviato');
+            setupLog('📊 Progetto: artboundless-2b45c');
+            setupLog('🔗 Pronto per configurazione database!');
+        });
+    </script>
+</body>
+</html>

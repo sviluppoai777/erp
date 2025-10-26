@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .settings-container {
+            padding: var(--space-6);
+            max-width: 1200px;
+        }
+
+        .page-title {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+        }
+
+        /* Settings Tabs */
+        .settings-tabs {
+            display: flex;
+            gap: var(--space-2);
+            border-bottom: 2px solid var(--border-primary);
+            margin-bottom: var(--space-6);
+            overflow-x: auto;
+        }
+
+        .settings-tab {
+            padding: var(--space-3) var(--space-4);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            margin-bottom: -2px;
+        }
+
+        .settings-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .settings-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-500);
+            font-weight: var(--font-semibold);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Settings Card */
+        .settings-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-4);
+        }
+
+        .settings-card h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin: 0 0 var(--space-4) 0;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: var(--space-3);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: var(--text-base);
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--space-3);
+            justify-content: flex-end;
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--border-primary);
+        }
+
+        /* Avatar Upload */
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .avatar-preview {
+            width: 96px;
+            height: 96px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+        }
+
+        /* Team Members List */
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .team-member {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            padding: var(--space-4);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+
+        .member-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            flex-shrink: 0;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .member-role {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .member-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        /* Templates Grid */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .template-card {
+            padding: var(--space-5);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .template-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+            border-color: var(--primary-500);
+        }
+
+        .template-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-100);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: var(--space-3);
+        }
+
+        .template-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .template-description {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-3);
+        }
+
+        .template-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        /* Integrations Grid */
+        .integrations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .integration-card {
+            padding: var(--space-5);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+
+        .integration-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--space-3);
+        }
+
+        .integration-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .integration-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--gray-300);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .integration-toggle.active {
+            background: var(--success-500);
+        }
+
+        .integration-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: var(--radius-full);
+            transition: transform var(--transition-fast);
+        }
+
+        .integration-toggle.active::after {
+            transform: translateX(24px);
+        }
+
+        .integration-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .integration-description {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-3);
+        }
+
+        /* Switch Toggle */
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-3);
+        }
+
+        .switch-label {
+            font-weight: var(--font-medium);
+        }
+
+        .switch-description {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .templates-grid,
+            .integrations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .avatar-upload {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">← Dashboard</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav">
+                <a href="index.html" class="nav-item">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <path d="M9 22V12h6v10"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                
+                <div class="nav-section">
+                    <div class="nav-section__title">👤 CLIENTI</div>
+                    <a href="clients.html" class="nav-item">
+                        <span>• Lista Clienti</span>
+                    </a>
+                    <a href="clients.html?status=active" class="nav-item">
+                        <span>• Attivi</span>
+                        <span class="count">10</span>
+                    </a>
+                    <a href="clients.html?status=archived" class="nav-item">
+                        <span>• Archivio</span>
+                        <span class="count">2</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📊 PROGETTI</div>
+                    <a href="projects.html?tab=active" class="nav-item">
+                        <span>• In Corso</span>
+                        <span class="count">5</span>
+                    </a>
+                    <a href="projects.html?tab=paused" class="nav-item">
+                        <span>• In Pausa</span>
+                        <span class="count">2</span>
+                    </a>
+                    <a href="projects.html?tab=completed" class="nav-item">
+                        <span>• Completati</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">👥 TEAM</div>
+                    <a href="team.html" class="nav-item"><span>• Gestione Team</span></a>
+                    <a href="team.html?tab=skills" class="nav-item"><span>• Skills Matrix</span></a>
+                    <a href="team.html?tab=capacity" class="nav-item"><span>• Capacity Planning</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">💡 KAIZEN</div>
+                    <a href="kaizen.html" class="nav-item"><span>• Dashboard</span></a>
+                    <a href="kaizen.html?tab=wastes" class="nav-item"><span>• Sprechi</span></a>
+                    <a href="kaizen.html?tab=suggestions" class="nav-item"><span>• Suggerimenti</span></a>
+                    <a href="kaizen.html?tab=metrics" class="nav-item"><span>• Metriche</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">🎯 WORKFLOW</div>
+                    <a href="kanban.html" class="nav-item"><span>• Kanban</span></a>
+                    <a href="timeline.html" class="nav-item"><span>• Timeline</span></a>
+                    <a href="ram-matrix.html" class="nav-item"><span>• RAM Matrix</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📝 CONTENUTI</div>
+                    <a href="content.html" class="nav-item"><span>• Calendar</span></a>
+                    <a href="content.html?tab=wip" class="nav-item"><span>• In Lavorazione</span></a>
+                    <a href="content.html?tab=published" class="nav-item"><span>• Pubblicati</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">⚙️ ADMIN</div>
+                    <a href="settings.html?tab=templates" class="nav-item"><span>• Template</span></a>
+                    <a href="settings.html" class="nav-item active"><span>• Settings</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="settings-container">
+                <h1 class="page-title">⚙️ Impostazioni</h1>
+                <p class="page-subtitle">Configura account, team, template e integrazioni</p>
+
+                <!-- Settings Tabs -->
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="profile">👤 Profilo</button>
+                    <button class="settings-tab" data-tab="team">👥 Team</button>
+                    <button class="settings-tab" data-tab="templates">📋 Template</button>
+                    <button class="settings-tab" data-tab="integrations">🔌 Integrazioni</button>
+                    <button class="settings-tab" data-tab="system">⚙️ Sistema</button>
+                </div>
+
+                <!-- Tab: Profile -->
+                <div class="tab-content active" id="tab-profile">
+                    <div class="settings-card">
+                        <h3>👤 Informazioni Personali</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Avatar</label>
+                            <div class="avatar-upload">
+                                <div class="avatar-preview">MR</div>
+                                <div>
+                                    <button class="btn btn--secondary btn--sm" style="margin-bottom: var(--space-2);">Carica Foto</button>
+                                    <p style="font-size: var(--text-xs); color: var(--text-tertiary);">JPG, PNG o GIF. Max 2MB.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Nome</label>
+                                <input type="text" class="form-input" value="Mario">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cognome</label>
+                                <input type="text" class="form-input" value="Rossi">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" value="mario.rossi@erpkaizen.it">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Ruolo</label>
+                                <input type="text" class="form-input" value="Project Manager">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Telefono</label>
+                                <input type="tel" class="form-input" value="+39 333 1234567">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn--secondary">Annulla</button>
+                            <button class="btn btn--primary">Salva Modifiche</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🔒 Sicurezza</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password Attuale</label>
+                            <input type="password" class="form-input" placeholder="••••••••">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Nuova Password</label>
+                                <input type="password" class="form-input" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Conferma Password</label>
+                                <input type="password" class="form-input" placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn--primary">Cambia Password</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🔔 Notifiche</h3>
+                        
+                        <div class="switch-container">
+                            <div>
+                                <div class="switch-label">Email Notifiche</div>
+                                <div class="switch-description">Ricevi notifiche via email</div>
+                            </div>
+                            <div class="integration-toggle active"></div>
+                        </div>
+
+                        <div class="switch-container">
+                            <div>
+                                <div class="switch-label">Notifiche Push</div>
+                                <div class="switch-description">Notifiche desktop per task urgenti</div>
+                            </div>
+                            <div class="integration-toggle active"></div>
+                        </div>
+
+                        <div class="switch-container">
+                            <div>
+                                <div class="switch-label">Digest Giornaliero</div>
+                                <div class="switch-description">Riepilogo giornaliero alle 18:00</div>
+                            </div>
+                            <div class="integration-toggle"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Team -->
+                <div class="tab-content" id="tab-team">
+                    <div class="settings-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <h3 style="margin: 0;">👥 Membri del Team (8)</h3>
+                            <button class="btn btn--primary btn--sm">+ Invita Membro</button>
+                        </div>
+
+                        <div class="team-list">
+                            <div class="team-member">
+                                <div class="member-avatar">MR</div>
+                                <div class="member-info">
+                                    <div class="member-name">Mario Rossi</div>
+                                    <div class="member-role">Project Manager • Tu</div>
+                                </div>
+                                <div class="member-actions">
+                                    <span class="badge" style="background: var(--primary-100); color: var(--primary-700);">Admin</span>
+                                </div>
+                            </div>
+
+                            <div class="team-member">
+                                <div class="member-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">SB</div>
+                                <div class="member-info">
+                                    <div class="member-name">Sara Bianchi</div>
+                                    <div class="member-role">Project Manager</div>
+                                </div>
+                                <div class="member-actions">
+                                    <span class="badge" style="background: var(--success-100); color: var(--success-700);">Member</span>
+                                    <button class="btn btn--ghost btn--sm">⋮</button>
+                                </div>
+                            </div>
+
+                            <div class="team-member">
+                                <div class="member-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">LC</div>
+                                <div class="member-info">
+                                    <div class="member-name">Luca Verdi</div>
+                                    <div class="member-role">Backend Developer</div>
+                                </div>
+                                <div class="member-actions">
+                                    <span class="badge" style="background: var(--success-100); color: var(--success-700);">Member</span>
+                                    <button class="btn btn--ghost btn--sm">⋮</button>
+                                </div>
+                            </div>
+
+                            <div class="team-member">
+                                <div class="member-avatar" style="background: linear-gradient(135deg, var(--info-500), var(--info-600));">AN</div>
+                                <div class="member-info">
+                                    <div class="member-name">Anna Neri</div>
+                                    <div class="member-role">UI/UX Designer</div>
+                                </div>
+                                <div class="member-actions">
+                                    <span class="badge" style="background: var(--success-100); color: var(--success-700);">Member</span>
+                                    <button class="btn btn--ghost btn--sm">⋮</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🎯 Ruoli e Permessi</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">Gestisci i ruoli e i permessi del team</p>
+                        
+                        <div style="text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                            <div style="font-size: 3rem; margin-bottom: var(--space-3);">🔐</div>
+                            <p>Sistema permessi in sviluppo</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Templates -->
+                <div class="tab-content" id="tab-templates">
+                    <div class="settings-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <h3 style="margin: 0;">📋 Template Progetti</h3>
+                            <button class="btn btn--primary btn--sm">+ Nuovo Template</button>
+                        </div>
+
+                        <div class="templates-grid">
+                            <div class="template-card">
+                                <div class="template-icon">🌐</div>
+                                <h4 class="template-title">Sito Web Corporate</h4>
+                                <p class="template-description">Template completo per sviluppo siti web aziendali</p>
+                                <div class="template-meta">
+                                    <span>12 fasi • 45 task</span>
+                                    <span>Usato 8 volte</span>
+                                </div>
+                            </div>
+
+                            <div class="template-card">
+                                <div class="template-icon" style="background: var(--success-100);">🛒</div>
+                                <h4 class="template-title">E-commerce Platform</h4>
+                                <p class="template-description">Template per progetti e-commerce completi</p>
+                                <div class="template-meta">
+                                    <span>15 fasi • 68 task</span>
+                                    <span>Usato 5 volte</span>
+                                </div>
+                            </div>
+
+                            <div class="template-card">
+                                <div class="template-icon" style="background: var(--info-100);">📱</div>
+                                <h4 class="template-title">App Mobile</h4>
+                                <p class="template-description">Template sviluppo applicazioni mobile native</p>
+                                <div class="template-meta">
+                                    <span>10 fasi • 52 task</span>
+                                    <span>Usato 3 volte</span>
+                                </div>
+                            </div>
+
+                            <div class="template-card">
+                                <div class="template-icon" style="background: var(--warning-100);">🎨</div>
+                                <h4 class="template-title">Brand Identity</h4>
+                                <p class="template-description">Template per progetti di branding e design</p>
+                                <div class="template-meta">
+                                    <span>8 fasi • 28 task</span>
+                                    <span>Usato 12 volte</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Integrations -->
+                <div class="tab-content" id="tab-integrations">
+                    <div class="settings-card">
+                        <h3>🔌 Integrazioni Disponibili</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">Connetti ERP Kaizen con i tuoi strumenti preferiti</p>
+
+                        <div class="integrations-grid">
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">💬</div>
+                                    <div class="integration-toggle active"></div>
+                                </div>
+                                <h4 class="integration-title">Slack</h4>
+                                <p class="integration-description">Ricevi notifiche dei progetti direttamente su Slack</p>
+                                <button class="btn btn--secondary btn--sm">Configura</button>
+                            </div>
+
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">🐙</div>
+                                    <div class="integration-toggle active"></div>
+                                </div>
+                                <h4 class="integration-title">GitHub</h4>
+                                <p class="integration-description">Collega commit e pull request ai progetti</p>
+                                <button class="btn btn--secondary btn--sm">Configura</button>
+                            </div>
+
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">☁️</div>
+                                    <div class="integration-toggle"></div>
+                                </div>
+                                <h4 class="integration-title">Google Drive</h4>
+                                <p class="integration-description">Sincronizza files e documenti automaticamente</p>
+                                <button class="btn btn--secondary btn--sm">Connetti</button>
+                            </div>
+
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">📅</div>
+                                    <div class="integration-toggle"></div>
+                                </div>
+                                <h4 class="integration-title">Google Calendar</h4>
+                                <p class="integration-description">Sincronizza meeting e deadline sul calendario</p>
+                                <button class="btn btn--secondary btn--sm">Connetti</button>
+                            </div>
+
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">📧</div>
+                                    <div class="integration-toggle"></div>
+                                </div>
+                                <h4 class="integration-title">Email (SMTP)</h4>
+                                <p class="integration-description">Configura server email per notifiche</p>
+                                <button class="btn btn--secondary btn--sm">Configura</button>
+                            </div>
+
+                            <div class="integration-card">
+                                <div class="integration-header">
+                                    <div class="integration-icon">🔔</div>
+                                    <div class="integration-toggle"></div>
+                                </div>
+                                <h4 class="integration-title">Webhooks</h4>
+                                <p class="integration-description">Invia eventi personalizzati a servizi esterni</p>
+                                <button class="btn btn--secondary btn--sm">Configura</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: System -->
+                <div class="tab-content" id="tab-system">
+                    <div class="settings-card">
+                        <h3>🏢 Informazioni Azienda</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Nome Azienda</label>
+                            <input type="text" class="form-input" value="Digital Agency Pro">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">P.IVA / CF</label>
+                                <input type="text" class="form-input" value="IT12345678901">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Telefono</label>
+                                <input type="tel" class="form-input" value="+39 02 1234567">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Indirizzo</label>
+                            <input type="text" class="form-input" value="Via Roma 123, 20100 Milano (MI)">
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn--primary">Salva</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>💳 Subscription & Billing</h3>
+                        
+                        <div style="padding: var(--space-4); background: var(--success-50); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: var(--text-sm); color: var(--success-700); margin-bottom: var(--space-1);">Piano Attuale</div>
+                                    <div style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--success-700);">Professional</div>
+                                </div>
+                                <button class="btn btn--success">Upgrade</button>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); text-align: center;">
+                            <div>
+                                <div style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--text-primary);">Unlimited</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">Progetti</div>
+                            </div>
+                            <div>
+                                <div style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--text-primary);">20</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">Membri Team</div>
+                            </div>
+                            <div>
+                                <div style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--text-primary);">100GB</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">Storage</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>📊 Data Management</h3>
+                        
+                        <div style="display: flex; gap: var(--space-3);">
+                            <button class="btn btn--secondary">📥 Esporta Dati</button>
+                            <button class="btn btn--secondary">📤 Importa Dati</button>
+                            <button class="btn btn--secondary">🔄 Backup</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🔑 API Keys</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">Genera API keys per integrazioni personalizzate</p>
+                        
+                        <div style="text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                            <div style="font-size: 3rem; margin-bottom: var(--space-3);">🔐</div>
+                            <p>Nessuna API key configurata</p>
+                            <button class="btn btn--primary" style="margin-top: var(--space-4);">Genera API Key</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.settings-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabName = this.dataset.tab;
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+            });
+        });
+
+        // Toggle switches
+        document.querySelectorAll('.integration-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+
+        // Check URL params for tab
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam) {
+            const tab = document.querySelector(`[data-tab="${tabParam}"]`);
+            if (tab) tab.click();
+        }
+
+        console.log('⚙️ Settings page loaded');
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

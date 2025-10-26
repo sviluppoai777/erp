@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progetti - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .projects-container {
+            padding: var(--space-6);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+            flex-wrap: wrap;
+            gap: var(--space-4);
+        }
+
+        .page-title {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-2);
+            align-items: center;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-1);
+            gap: var(--space-1);
+        }
+
+        .view-toggle__btn {
+            padding: var(--space-2) var(--space-3);
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .view-toggle__btn.active {
+            background: var(--bg-primary);
+            color: var(--primary-600);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Filters Bar */
+        .filters-bar {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .filters-row {
+            display: flex;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-2);
+            text-transform: uppercase;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            flex: 2;
+        }
+
+        .search-input-wrapper svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+        }
+
+        .search-input-wrapper input {
+            padding-left: 40px;
+        }
+
+        /* Tabs */
+        .projects-tabs {
+            display: flex;
+            gap: var(--space-2);
+            border-bottom: 2px solid var(--border-primary);
+            margin-bottom: var(--space-6);
+            overflow-x: auto;
+        }
+
+        .projects-tab {
+            padding: var(--space-3) var(--space-4);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            margin-bottom: -2px;
+        }
+
+        .projects-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .projects-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-500);
+            font-weight: var(--font-semibold);
+        }
+
+        .projects-tab .count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 var(--space-2);
+            background: var(--gray-200);
+            color: var(--text-secondary);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            margin-left: var(--space-2);
+        }
+
+        .projects-tab.active .count {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .project-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        .project-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+            border-color: var(--primary-500);
+        }
+
+        .project-item__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--space-3);
+        }
+
+        .project-item__title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .project-item__actions {
+            display: flex;
+            gap: var(--space-1);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .project-item:hover .project-item__actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .action-btn:hover {
+            background: var(--primary-50);
+            border-color: var(--primary-500);
+            color: var(--primary-600);
+        }
+
+        .project-item__client {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-3);
+        }
+
+        .project-item__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-4);
+        }
+
+        .project-item__progress {
+            margin-bottom: var(--space-3);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-2);
+            font-size: var(--text-sm);
+        }
+
+        .progress-percentage {
+            font-weight: var(--font-semibold);
+            color: var(--primary-600);
+        }
+
+        .project-item__footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: var(--space-3);
+            border-top: 1px solid var(--border-primary);
+        }
+
+        .project-team {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .team-avatars {
+            display: flex;
+            margin-left: -8px;
+        }
+
+        .team-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            border: 2px solid var(--bg-primary);
+            margin-left: -8px;
+        }
+
+        .status-badge {
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+        }
+
+        .status-badge--green {
+            background: var(--success-100);
+            color: var(--success-700);
+        }
+
+        .status-badge--yellow {
+            background: var(--warning-100);
+            color: var(--warning-700);
+        }
+
+        .status-badge--red {
+            background: var(--danger-100);
+            color: var(--danger-700);
+        }
+
+        /* List View */
+        .project-item--list {
+            padding: var(--space-4);
+        }
+
+        .project-item--list .project-item__header {
+            margin-bottom: var(--space-2);
+        }
+
+        .project-item--list .project-item__title {
+            font-size: var(--text-lg);
+        }
+
+        /* New Project Modal */
+        .new-project-form {
+            padding: var(--space-6);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: var(--space-3);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: var(--text-base);
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--space-3);
+            justify-content: flex-end;
+            margin-top: var(--space-6);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--border-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-12);
+        }
+
+        .empty-state__icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-4);
+        }
+
+        .empty-state__title {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .empty-state__text {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+        }
+
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-row {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+            <button class="search-trigger" id="searchTrigger" aria-label="Apri ricerca globale">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="9" r="6"/>
+                    <path d="M14 14l4 4"/>
+                </svg>
+                <span>Cmd+K: cerca progetti, task, persone...</span>
+            </button>
+        </div>
+        <div class="top-bar__right">
+            <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Notifiche">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn quick-actions-btn" id="quickActionsBtn" aria-label="Azioni rapide">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+            </button>
+            <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Cambia tema">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="10" cy="10" r="4"/>
+                    <path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.93 3.93l1.41 1.41m11.32 11.32l1.41 1.41M16.07 3.93l-1.41 1.41M4.61 16.07l-1.41 1.41"/>
+                </svg>
+            </button>
+            <button class="user-menu" id="userMenuBtn" aria-label="Menu utente">
+                <div class="avatar">MR</div>
+                <span class="user-name">Mario Rossi</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 6l4 4 4-4"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav">
+                <a href="index.html" class="nav-item">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <path d="M9 22V12h6v10"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                
+                <div class="nav-section">
+                    <div class="nav-section__title">👤 CLIENTI</div>
+                    <a href="clients.html" class="nav-item">
+                        <span>• Lista Clienti</span>
+                    </a>
+                    <a href="clients.html?status=active" class="nav-item">
+                        <span>• Attivi</span>
+                    </a>
+                    <a href="clients.html?status=archived" class="nav-item">
+                        <span>• Archivio</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📊 PROGETTI</div>
+                    <a href="projects.html?tab=active" class="nav-item active">
+                        <span>• In Corso</span>
+                        <span class="count">5</span>
+                    </a>
+                    <a href="projects.html?tab=paused" class="nav-item">
+                        <span>• In Pausa</span>
+                        <span class="count">2</span>
+                    </a>
+                    <a href="projects.html?tab=completed" class="nav-item">
+                        <span>• Completati</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">👥 TEAM</div>
+                    <a href="team.html" class="nav-item"><span>• Gestione Team</span></a>
+                    <a href="team.html?tab=skills" class="nav-item"><span>• Skills Matrix</span></a>
+                    <a href="team.html?tab=capacity" class="nav-item"><span>• Capacity Planning</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">💡 KAIZEN</div>
+                    <a href="kaizen.html" class="nav-item"><span>• Dashboard</span></a>
+                    <a href="kaizen.html?tab=wastes" class="nav-item"><span>• Sprechi</span></a>
+                    <a href="kaizen.html?tab=suggestions" class="nav-item"><span>• Suggerimenti</span></a>
+                    <a href="kaizen.html?tab=metrics" class="nav-item"><span>• Metriche</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">🎯 WORKFLOW</div>
+                    <a href="kanban.html" class="nav-item"><span>• Kanban</span></a>
+                    <a href="timeline.html" class="nav-item"><span>• Timeline</span></a>
+                    <a href="ram-matrix.html" class="nav-item"><span>• RAM Matrix</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📝 CONTENUTI</div>
+                    <a href="content.html" class="nav-item"><span>• Calendar</span></a>
+                    <a href="content.html?tab=wip" class="nav-item"><span>• In Lavorazione</span></a>
+                    <a href="content.html?tab=published" class="nav-item"><span>• Pubblicati</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📊 REPORTS</div>
+                    <a href="reports.html" class="nav-item"><span>• Analytics</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">⚙️ ADMIN</div>
+                    <a href="settings.html?tab=templates" class="nav-item"><span>• Template</span></a>
+                    <a href="settings.html" class="nav-item"><span>• Settings</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="projects-container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">📊 Tutti i Progetti</h1>
+                        <p style="color: var(--text-secondary); margin-top: var(--space-2);">Gestisci e monitora tutti i progetti attivi</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="view-toggle">
+                            <button class="view-toggle__btn active" data-view="grid" aria-label="Vista griglia">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                                </svg>
+                            </button>
+                            <button class="view-toggle__btn" data-view="list" aria-label="Vista lista">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="4" y1="6" x2="20" y2="6"/>
+                                    <line x1="4" y1="12" x2="20" y2="12"/>
+                                    <line x1="4" y1="18" x2="20" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <button class="btn btn--primary" id="newProjectBtn">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Nuovo Progetto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filters-row">
+                        <div class="filter-group search-input-wrapper">
+                            <label class="filter-label">Ricerca</label>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="9" r="6"/>
+                                <path d="M14 14l4 4"/>
+                            </svg>
+                            <input type="text" class="filter-input" id="searchProjects" placeholder="Cerca progetti...">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Cliente</label>
+                            <select class="filter-select" id="filterClient">
+                                <option value="">Tutti i clienti</option>
+                                <option value="1">ABC Fashion</option>
+                                <option value="2">FitCorp Inc</option>
+                                <option value="3">StartupX</option>
+                                <option value="4">TechCorp International</option>
+                                <option value="5">GreenFood Co</option>
+                                <option value="6">DesignStudio Pro</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Project Manager</label>
+                            <select class="filter-select" id="filterPM">
+                                <option value="">Tutti i PM</option>
+                                <option value="sara">Sara Bianchi</option>
+                                <option value="marco">Marco Rossi</option>
+                                <option value="luca">Luca Verdi</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Budget</label>
+                            <select class="filter-select" id="filterBudget">
+                                <option value="">Tutti</option>
+                                <option value="small">&lt; €10k</option>
+                                <option value="medium">€10k - €50k</option>
+                                <option value="large">&gt; €50k</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="projects-tabs">
+                    <button class="projects-tab active" data-status="all">
+                        Tutti
+                        <span class="count">12</span>
+                    </button>
+                    <button class="projects-tab" data-status="active">
+                        In Corso
+                        <span class="count">5</span>
+                    </button>
+                    <button class="projects-tab" data-status="paused">
+                        In Pausa
+                        <span class="count">2</span>
+                    </button>
+                    <button class="projects-tab" data-status="completed">
+                        Completati
+                        <span class="count">5</span>
+                    </button>
+                </div>
+
+                <!-- Projects Grid -->
+                <div class="projects-grid" id="projectsContainer">
+                    <!-- Project 1 -->
+                    <div class="project-item" data-id="1" data-status="active" onclick="navigateToProject(1)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">🚀 E-commerce Moda XYZ</h3>
+                                <p class="project-item__client">👥 ABC Fashion</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(1)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(1)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(1)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(1)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Sara Bianchi</span>
+                            <span>💰 €45k</span>
+                            <span>📅 Set - Dic 2024</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">80%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">SR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">MR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">LC</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--info-500), var(--info-600));">AN</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--danger-500), var(--danger-600));">PG</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--green">🚦 Green</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="project-item" data-id="2" data-status="active" onclick="navigateToProject(2)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">📱 App Mobile Fitness ABC</h3>
+                                <p class="project-item__client">👥 Fitness Plus</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(2)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(2)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(2)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(2)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Marco Rossi</span>
+                            <span>💰 €32k</span>
+                            <span>📅 Ago - Nov 2024</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">60%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill progress-bar__fill--warning" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">MR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">LC</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">AN</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--yellow">🚦 Yellow</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="project-item" data-id="3" data-status="active" onclick="navigateToProject(3)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">🌐 Landing Page Startup DEF</h3>
+                                <p class="project-item__client">👥 DEF Startup</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(3)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(3)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(3)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(3)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Sara Bianchi</span>
+                            <span>💰 €8k</span>
+                            <span>📅 Set - Ott 2024</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">30%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill" style="width: 30%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">SR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">AN</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--green">🚦 Green</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 4 - In Pausa -->
+                    <div class="project-item" data-id="4" data-status="paused" onclick="navigateToProject(4)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">🏢 CRM Enterprise</h3>
+                                <p class="project-item__client">👥 TechCorp International</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(4)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(4)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(4)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(4)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Luca Verdi</span>
+                            <span>💰 €75k</span>
+                            <span>📅 Lug - Gen 2025</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">45%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill progress-bar__fill--danger" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">LC</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">MR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">SR</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--red">⏸️ In Pausa</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 5 - Completato -->
+                    <div class="project-item" data-id="5" data-status="completed" onclick="navigateToProject(5)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">✅ Dashboard Analytics Pro</h3>
+                                <p class="project-item__client">👥 Analytics Co.</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(5)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(5)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(5)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(5)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Sara Bianchi</span>
+                            <span>💰 €28k</span>
+                            <span>📅 Mag - Ago 2024</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">100%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">SR</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">MR</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--green">✅ Completato</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 6 - In Corso -->
+                    <div class="project-item" data-id="6" data-status="active" onclick="navigateToProject(6)">
+                        <div class="project-item__header">
+                            <div>
+                                <h3 class="project-item__title">🎨 Redesign Brand Identity</h3>
+                                <p class="project-item__client">👥 Creative Studio</p>
+                            </div>
+                            <div class="project-item__actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editProject(6)" title="Modifica">✏️</button>
+                                <button class="action-btn" onclick="duplicateProject(6)" title="Duplica">📋</button>
+                                <button class="action-btn" onclick="archiveProject(6)" title="Archivia">📦</button>
+                                <button class="action-btn" onclick="deleteProject(6)" title="Elimina">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="project-item__meta">
+                            <span>👨‍💼 PM: Anna Neri</span>
+                            <span>💰 €15k</span>
+                            <span>📅 Set - Nov 2024</span>
+                        </div>
+                        <div class="project-item__progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span class="progress-percentage">55%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill" style="width: 55%"></div>
+                            </div>
+                        </div>
+                        <div class="project-item__footer">
+                            <div class="project-team">
+                                <div class="team-avatars">
+                                    <div class="team-avatar">AN</div>
+                                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">SR</div>
+                                </div>
+                            </div>
+                            <span class="status-badge status-badge--green">🚦 Green</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal" id="newProjectModal">
+        <div class="modal__overlay" id="newProjectOverlay"></div>
+        <div class="modal__content" style="max-width: 700px;">
+            <div class="new-project-form">
+                <h2 style="margin: 0 0 var(--space-6) 0; font-size: var(--text-2xl);">📊 Nuovo Progetto</h2>
+                
+                <form id="newProjectForm">
+                    <div class="form-group">
+                        <label class="form-label">Nome Progetto *</label>
+                        <input type="text" id="projectName" class="form-input" placeholder="Es: E-commerce Moda XYZ" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea id="projectDescription" class="form-textarea" placeholder="Descrivi il progetto..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Cliente *</label>
+                            <select id="projectClient" class="form-select" required>
+                                <option value="">Seleziona cliente</option>
+                                <option value="abc">ABC Fashion</option>
+                                <option value="xyz">XYZ Corp</option>
+                                <option value="def">DEF Startup</option>
+                                <option value="new">+ Nuovo Cliente</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Project Manager *</label>
+                            <select id="projectManager" class="form-select" required>
+                                <option value="">Seleziona PM</option>
+                                <option value="sara">Sara Bianchi</option>
+                                <option value="marco">Marco Rossi</option>
+                                <option value="luca">Luca Verdi</option>
+                                <option value="anna">Anna Neri</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Budget (€)</label>
+                            <input type="number" id="projectBudget" class="form-input" placeholder="45000" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Stato</label>
+                            <select id="projectStatus" class="form-select">
+                                <option value="planning">Pianificazione</option>
+                                <option value="active" selected>In Corso</option>
+                                <option value="on-hold">In Pausa</option>
+                                <option value="completed">Completato</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Data Inizio</label>
+                            <input type="date" id="projectStartDate" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Data Fine Prevista</label>
+                            <input type="date" id="projectEndDate" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select id="projectCategory" class="form-select">
+                                <option value="web-development">Sviluppo Web</option>
+                                <option value="mobile-development">Sviluppo Mobile</option>
+                                <option value="e-commerce">E-commerce</option>
+                                <option value="consulting">Consulenza</option>
+                                <option value="design">Design</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Priorità</label>
+                            <select id="projectPriority" class="form-select">
+                                <option value="low">Bassa</option>
+                                <option value="medium" selected>Media</option>
+                                <option value="high">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tariffa Oraria (€)</label>
+                        <input type="number" id="projectHourlyRate" class="form-input" placeholder="75" min="0" step="0.01">
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn--secondary" id="cancelNewProject">Annulla</button>
+                        <button type="submit" class="btn btn--primary" id="createProjectBtn">
+                            <span class="btn-text">Crea Progetto</span>
+                            <span class="btn-loading" style="display: none;">⏳ Creazione...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Search Modal (same as index.html) -->
+    <div class="modal" id="searchModal" role="dialog" aria-modal="true">
+        <div class="modal__overlay" id="searchOverlay"></div>
+        <div class="modal__content modal__content--search">
+            <div class="search-modal">
+                <div class="search-modal__input-wrapper">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="9" r="6"/>
+                        <path d="M14 14l4 4"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        class="search-modal__input" 
+                        id="searchInput"
+                        placeholder="Cerca progetti, task, persone..."
+                        autocomplete="off"
+                    >
+                    <kbd class="kbd">Esc</kbd>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="dropdown-panel" id="notificationPanel">
+        <div class="panel-header">
+            <h3>🔔 Notifiche</h3>
+        </div>
+        <div class="notification-list">
+            <div class="notification notification--urgent">
+                <div class="notification__icon">⚠️</div>
+                <div class="notification__content">
+                    <div class="notification__title">Nuovo progetto richiede approvazione</div>
+                    <div class="notification__meta">2h fa</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="dropdown-panel" id="quickActionsPanel">
+        <div class="panel-header">
+            <h3>⚡ Quick Actions</h3>
+        </div>
+        <div class="quick-actions-grid">
+            <button class="quick-action" onclick="document.getElementById('newProjectBtn').click()">
+                <span class="quick-action__icon">📊</span>
+                <span class="quick-action__text">Nuovo Progetto</span>
+            </button>
+            <button class="quick-action">
+                <span class="quick-action__icon">✅</span>
+                <span class="quick-action__text">Nuovo Task</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+        
+        console.log('🔥 Firebase initialized for projects page');
+    </script>
+    
+    <script src="script.js"></script>
+    <script>
+        // Project Functions
+        function navigateToProject(id) {
+            window.location.href = `project-detail.html?id=${id}`;
+        }
+
+        function editProject(id) {
+            showToast(`Modifica progetto ${id}`, 'info');
+        }
+
+        function duplicateProject(id) {
+            showToast(`Duplicazione progetto ${id}...`, 'success');
+        }
+
+        function archiveProject(id) {
+            if (confirm('Archiviare questo progetto?')) {
+                showToast(`Progetto ${id} archiviato`, 'success');
+            }
+        }
+
+        function deleteProject(id) {
+            if (confirm('Eliminare definitivamente questo progetto?')) {
+                showToast(`Progetto ${id} eliminato`, 'success');
+                const item = document.querySelector(`[data-id="${id}"]`);
+                if (item) {
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.9)';
+                    setTimeout(() => item.remove(), 300);
+                }
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 32px;
+                right: 32px;
+                padding: 16px 24px;
+                background: var(--${type}-500);
+                color: white;
+                border-radius: 8px;
+                box-shadow: var(--shadow-lg);
+                z-index: 9999;
+                animation: slideUp 0.3s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // View Toggle
+        document.querySelectorAll('.view-toggle__btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.view-toggle__btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const view = this.dataset.view;
+                const container = document.getElementById('projectsContainer');
+                
+                if (view === 'list') {
+                    container.classList.remove('projects-grid');
+                    container.classList.add('projects-list');
+                    document.querySelectorAll('.project-item').forEach(item => {
+                        item.classList.add('project-item--list');
+                    });
+                } else {
+                    container.classList.remove('projects-list');
+                    container.classList.add('projects-grid');
+                    document.querySelectorAll('.project-item').forEach(item => {
+                        item.classList.remove('project-item--list');
+                    });
+                }
+            });
+        });
+
+        // Tabs Filtering
+        document.querySelectorAll('.projects-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.projects-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const status = this.dataset.status;
+                const projects = document.querySelectorAll('.project-item');
+                
+                projects.forEach(project => {
+                    if (status === 'all' || project.dataset.status === status) {
+                        project.style.display = 'block';
+                        setTimeout(() => {
+                            project.style.opacity = '1';
+                            project.style.transform = 'scale(1)';
+                        }, 10);
+                    } else {
+                        project.style.opacity = '0';
+                        project.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            project.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Search Functionality
+        document.getElementById('searchProjects').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const projects = document.querySelectorAll('.project-item');
+            
+            projects.forEach(project => {
+                const title = project.querySelector('.project-item__title').textContent.toLowerCase();
+                const client = project.querySelector('.project-item__client').textContent.toLowerCase();
+                
+                if (title.includes(query) || client.includes(query)) {
+                    project.style.display = 'block';
+                } else {
+                    project.style.display = 'none';
+                }
+            });
+        });
+
+        // New Project Modal
+        const newProjectBtn = document.getElementById('newProjectBtn');
+        const newProjectModal = document.getElementById('newProjectModal');
+        const newProjectOverlay = document.getElementById('newProjectOverlay');
+        const cancelNewProject = document.getElementById('cancelNewProject');
+        const newProjectForm = document.getElementById('newProjectForm');
+
+        newProjectBtn.addEventListener('click', () => {
+            newProjectModal.classList.add('is-active');
+        });
+
+        newProjectOverlay.addEventListener('click', () => {
+            newProjectModal.classList.remove('is-active');
+        });
+
+        cancelNewProject.addEventListener('click', () => {
+            newProjectModal.classList.remove('is-active');
+        });
+
+        newProjectForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const createBtn = document.getElementById('createProjectBtn');
+            const btnText = createBtn.querySelector('.btn-text');
+            const btnLoading = createBtn.querySelector('.btn-loading');
+            
+            // Show loading state
+            createBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            
+            try {
+                // Collect form data
+                const projectData = {
+                    name: document.getElementById('projectName').value,
+                    description: document.getElementById('projectDescription').value,
+                    clientId: document.getElementById('projectClient').value,
+                    projectManager: document.getElementById('projectManager').value,
+                    budget: parseFloat(document.getElementById('projectBudget').value) || 0,
+                    status: document.getElementById('projectStatus').value,
+                    startDate: document.getElementById('projectStartDate').value ? new Date(document.getElementById('projectStartDate').value) : null,
+                    endDate: document.getElementById('projectEndDate').value ? new Date(document.getElementById('projectEndDate').value) : null,
+                    deadline: document.getElementById('projectEndDate').value ? new Date(document.getElementById('projectEndDate').value) : null,
+                    category: document.getElementById('projectCategory').value,
+                    priority: document.getElementById('projectPriority').value,
+                    hourlyRate: parseFloat(document.getElementById('projectHourlyRate').value) || 75,
+                    spent: 0,
+                    team: [document.getElementById('projectManager').value],
+                    complexity: 'medium',
+                    documents: [],
+                    deliverables: [],
+                    notes: '',
+                    requirements: '',
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                };
+                
+                // Save to Firestore
+                const { collection, addDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                const docRef = await addDoc(collection(db, 'projects'), projectData);
+                
+                console.log('✅ Progetto salvato con ID:', docRef.id);
+                
+                // Show success message
+                showToast('Progetto creato con successo! 🎉', 'success');
+                
+                // Close modal and reset form
+                newProjectModal.classList.remove('is-active');
+                newProjectForm.reset();
+                
+                // Refresh projects list (you can implement this later)
+                // loadProjects();
+                
+            } catch (error) {
+                console.error('❌ Errore durante la creazione del progetto:', error);
+                showToast(`Errore: ${error.message}`, 'error');
+            } finally {
+                // Reset button state
+                createBtn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            }
+        });
+
+        // Filter Dropdowns
+        document.getElementById('filterClient').addEventListener('change', function() {
+            if (this.value) {
+                showToast(`Filtro cliente: ${this.options[this.selectedIndex].text}`, 'info');
+            }
+        });
+
+        document.getElementById('filterPM').addEventListener('change', function() {
+            if (this.value) {
+                showToast(`Filtro PM: ${this.options[this.selectedIndex].text}`, 'info');
+            }
+        });
+
+        document.getElementById('filterBudget').addEventListener('change', function() {
+            if (this.value) {
+                showToast(`Filtro budget: ${this.options[this.selectedIndex].text}`, 'info');
+            }
+        });
+
+        // Load projects from Firestore
+        async function loadProjects() {
+            try {
+                const { collection, getDocs, query, orderBy } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                const projectsQuery = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(projectsQuery);
+                
+                const projectsContainer = document.getElementById('projectsContainer');
+                
+                if (snapshot.empty) {
+                    projectsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state__icon">📊</div>
+                            <h3 class="empty-state__title">Nessun progetto trovato</h3>
+                            <p class="empty-state__text">Crea il tuo primo progetto per iniziare!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Clear existing projects
+                projectsContainer.innerHTML = '';
+                
+                snapshot.forEach((doc) => {
+                    const project = doc.data();
+                    const projectId = doc.id;
+                    
+                    // Create project element
+                    const projectElement = createProjectElement(project, projectId);
+                    projectsContainer.appendChild(projectElement);
+                });
+                
+                console.log(`✅ Caricati ${snapshot.size} progetti dal database`);
+                
+            } catch (error) {
+                console.error('❌ Errore durante il caricamento dei progetti:', error);
+                showToast('Errore nel caricamento dei progetti', 'error');
+            }
+        }
+        
+        // Create project element from data
+        function createProjectElement(project, projectId) {
+            const projectElement = document.createElement('div');
+            projectElement.className = 'project-item';
+            projectElement.setAttribute('data-id', projectId);
+            projectElement.setAttribute('data-status', project.status);
+            
+            // Calculate progress (you can implement this based on tasks)
+            const progress = Math.floor(Math.random() * 100); // Placeholder
+            
+            // Format dates
+            const startDate = project.startDate ? new Date(project.startDate.seconds * 1000).toLocaleDateString('it-IT') : 'Non definita';
+            const endDate = project.endDate ? new Date(project.endDate.seconds * 1000).toLocaleDateString('it-IT') : 'Non definita';
+            
+            projectElement.innerHTML = `
+                <div class="project-item__header">
+                    <div>
+                        <h3 class="project-item__title">📊 ${project.name}</h3>
+                        <p class="project-item__client">👥 Cliente: ${project.clientId}</p>
+                    </div>
+                    <div class="project-item__actions" onclick="event.stopPropagation()">
+                        <button class="action-btn" onclick="editProject('${projectId}')" title="Modifica">✏️</button>
+                        <button class="action-btn" onclick="duplicateProject('${projectId}')" title="Duplica">📋</button>
+                        <button class="action-btn" onclick="archiveProject('${projectId}')" title="Archivia">📦</button>
+                        <button class="action-btn" onclick="deleteProject('${projectId}')" title="Elimina">🗑️</button>
+                    </div>
+                </div>
+                <div class="project-item__meta">
+                    <span>👨‍💼 PM: ${project.projectManager}</span>
+                    <span>💰 €${project.budget.toLocaleString()}</span>
+                    <span>📅 ${startDate} - ${endDate}</span>
+                </div>
+                <div class="project-item__progress">
+                    <div class="progress-info">
+                        <span>Progress</span>
+                        <span class="progress-percentage">${progress}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-bar__fill" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+                <div class="project-item__footer">
+                    <div class="project-team">
+                        <div class="team-avatars">
+                            <div class="team-avatar">${project.projectManager.charAt(0).toUpperCase()}</div>
+                        </div>
+                    </div>
+                    <span class="status-badge status-badge--${getStatusClass(project.status)}">${getStatusText(project.status)}</span>
+                </div>
+            `;
+            
+            return projectElement;
+        }
+        
+        // Helper functions for status
+        function getStatusClass(status) {
+            const statusMap = {
+                'planning': 'yellow',
+                'active': 'green',
+                'on-hold': 'red',
+                'completed': 'green'
+            };
+            return statusMap[status] || 'yellow';
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'planning': '📋 Pianificazione',
+                'active': '🚦 In Corso',
+                'on-hold': '⏸️ In Pausa',
+                'completed': '✅ Completato'
+            };
+            return statusMap[status] || '📋 Pianificazione';
+        }
+        
+        // Load clients for dropdown
+        async function loadClients() {
+            try {
+                const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                const db = window.firebase.db;
+                
+                const snapshot = await getDocs(collection(db, 'clients'));
+                const clientSelect = document.getElementById('projectClient');
+                
+                // Clear existing options except first
+                clientSelect.innerHTML = '<option value="">Seleziona cliente</option>';
+                
+                snapshot.forEach((doc) => {
+                    const client = doc.data();
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = client.name;
+                    clientSelect.appendChild(option);
+                });
+                
+                console.log(`✅ Caricati ${snapshot.size} clienti per il dropdown`);
+                
+            } catch (error) {
+                console.error('❌ Errore durante il caricamento dei clienti:', error);
+            }
+        }
+
+        // Initial animation and data loading
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('📊 Projects page loaded');
+            
+            // Wait for Firebase to be ready
+            setTimeout(async () => {
+                if (window.firebase && window.firebase.db) {
+                    await loadProjects();
+                    await loadClients();
+                } else {
+                    console.log('⏳ Firebase non ancora pronto, riprovo tra 1 secondo...');
+                    setTimeout(() => {
+                        loadProjects();
+                        loadClients();
+                    }, 1000);
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Simplified rules for development - allow all authenticated users
+    // TODO: Implement proper role-based security later
+    
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+    
+    // Clients collection
+    match /clients/{clientId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Projects collection
+    match /projects/{projectId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Tasks collection
+    match /tasks/{taskId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Time entries collection
+    match /timeEntries/{entryId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Invoices collection
+    match /invoices/{invoiceId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Settings collection
+    match /settings/{settingId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Default deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Apri Clients - ERP Kaizen</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .card {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin: 0 0 20px 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .url-box {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            word-break: break-all;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 5px;
+            color: #0d47a1;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 5px;
+            color: #155724;
+        }
+        ul {
+            text-align: left;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚀 Apri Clients.html</h1>
+        
+        <div class="success">
+            <strong>✅ IL FILE ESISTE!</strong><br>
+            Il file <code>clients.html</code> è presente nella directory, ma non appare nella lista del localhost.
+        </div>
+        
+        <div class="info">
+            <strong>📝 COME ACCEDERE:</strong>
+            <ol>
+                <li>Copia l'URL qui sotto</li>
+                <li>Incollalo nella barra degli indirizzi del browser</li>
+                <li>Premi INVIO</li>
+            </ol>
+        </div>
+        
+        <h3>🔗 URL da usare:</h3>
+        <div class="url-box" id="url">
+            http://localhost:8080/clients.html
+        </div>
+        
+        <button onclick="openClients()">🚀 Apri Clients.html</button>
+        <button onclick="openNoCache()">🔄 Apri No-Cache</button>
+        <button onclick="openDebug()">🔧 Apri Debug</button>
+        
+        <div class="info" style="margin-top: 30px;">
+            <strong>💡 SE IL LINK NON FUNZIONA:</strong><br>
+            Cambia la porta nell'URL qui sopra:
+            <ul>
+                <li><strong>8080</strong> → se usi <code>http-server -p 8080</code></li>
+                <li><strong>3000</strong> → se usi <code>http-server -p 3000</code></li>
+                <li><strong>5500</strong> → se usi Live Server in VS Code</li>
+                <li><strong>80</strong> → se usi Apache/WAMP</li>
+            </ul>
+        </div>
+        
+        <div class="info">
+            <strong>🔍 Verifica la tua porta:</strong><br>
+            Guarda nella barra degli indirizzi del browser dove vedi questa pagina.<br>
+            Esempio: Se vedi <code>http://localhost:5500/...</code>, la porta è <strong>5500</strong>
+        </div>
+    </div>
+
+    <script>
+        // Detect current port from window.location
+        const currentPort = window.location.port || '80';
+        const currentHost = window.location.hostname;
+        const protocol = window.location.protocol;
+        
+        // Update URL with correct port
+        const correctUrl = `${protocol}//${currentHost}:${currentPort}/clients.html`;
+        document.getElementById('url').textContent = correctUrl;
+        
+        console.log('📍 Current location:', window.location.href);
+        console.log('🔌 Detected port:', currentPort);
+        console.log('🔗 Clients URL:', correctUrl);
+        
+        function openClients() {
+            const url = `${protocol}//${currentHost}:${currentPort}/clients.html?v=${Date.now()}`;
+            console.log('🚀 Opening:', url);
+            window.location.href = url;
+        }
+        
+        function openNoCache() {
+            const url = `${protocol}//${currentHost}:${currentPort}/clients-nocache.html`;
+            console.log('🔄 Opening:', url);
+            window.location.href = url;
+        }
+        
+        function openDebug() {
+            const url = `${protocol}//${currentHost}:${currentPort}/debug-clients.html`;
+            console.log('🔧 Opening:', url);
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

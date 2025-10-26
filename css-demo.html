@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Components Demo - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/icons.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .demo-container {
+            padding: var(--space-6);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .demo-section {
+            margin-bottom: var(--space-8);
+            padding: var(--space-6);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+        
+        .demo-section h2 {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-4) 0;
+            padding-bottom: var(--space-2);
+            border-bottom: 2px solid var(--primary-500);
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        
+        .demo-item {
+            padding: var(--space-4);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-primary);
+        }
+        
+        .demo-item h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-3) 0;
+        }
+        
+        .demo-item p {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-3) 0;
+        }
+        
+        .demo-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+        }
+        
+        .demo-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: var(--space-3);
+        }
+        
+        .icon-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--space-3);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-primary);
+        }
+        
+        .icon-demo .icon {
+            margin-bottom: var(--space-2);
+        }
+        
+        .icon-demo span {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        .form-demo {
+            max-width: 500px;
+        }
+        
+        .status-demo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+        
+        .loading-demo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        
+        .loading-demo .btn {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 style="font-size: var(--text-4xl); font-weight: var(--font-bold); color: var(--text-primary); margin-bottom: var(--space-8); text-align: center;">
+            🎨 CSS Components Demo
+        </h1>
+        
+        <!-- Buttons Section -->
+        <div class="demo-section">
+            <h2>🔘 Buttons</h2>
+            
+            <div class="demo-item">
+                <h3>Button Variants</h3>
+                <p>Different button styles for various actions and contexts.</p>
+                <div class="demo-buttons">
+                    <button class="btn btn--primary">Primary Button</button>
+                    <button class="btn btn--secondary">Secondary Button</button>
+                    <button class="btn btn--success">Success Button</button>
+                    <button class="btn btn--warning">Warning Button</button>
+                    <button class="btn btn--danger">Danger Button</button>
+                    <button class="btn btn--info">Info Button</button>
+                    <button class="btn btn--ghost">Ghost Button</button>
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Button Sizes</h3>
+                <p>Buttons in different sizes for various UI contexts.</p>
+                <div class="demo-buttons">
+                    <button class="btn btn--primary btn--xs">Extra Small</button>
+                    <button class="btn btn--primary btn--sm">Small</button>
+                    <button class="btn btn--primary">Default</button>
+                    <button class="btn btn--primary btn--lg">Large</button>
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Button States</h3>
+                <p>Different button states including loading and disabled.</p>
+                <div class="demo-buttons">
+                    <button class="btn btn--primary">Normal</button>
+                    <button class="btn btn--primary btn--loading">Loading</button>
+                    <button class="btn btn--primary" disabled>Disabled</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Icons Section -->
+        <div class="demo-section">
+            <h2>🎯 Icons</h2>
+            
+            <div class="demo-item">
+                <h3>Icon Sizes</h3>
+                <p>Icons in different sizes for various UI contexts.</p>
+                <div class="demo-icons">
+                    <div class="icon-demo">
+                        <span class="icon icon-xs icon-home"></span>
+                        <span>XS (12px)</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-sm icon-home"></span>
+                        <span>SM (16px)</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-home"></span>
+                        <span>MD (20px)</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-lg icon-home"></span>
+                        <span>LG (24px)</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-xl icon-home"></span>
+                        <span>XL (32px)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Icon Colors</h3>
+                <p>Icons with different semantic colors.</p>
+                <div class="demo-icons">
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-primary icon-home"></span>
+                        <span>Primary</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-success icon-confirm"></span>
+                        <span>Success</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-warning icon-pending"></span>
+                        <span>Warning</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-danger icon-cancel"></span>
+                        <span>Danger</span>
+                    </div>
+                    <div class="icon-demo">
+                        <span class="icon icon-md icon-info icon-info"></span>
+                        <span>Info</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Icon Buttons</h3>
+                <p>Interactive icon buttons with hover effects.</p>
+                <div class="demo-buttons">
+                    <button class="icon-btn">
+                        <span class="icon icon-md icon-home"></span>
+                    </button>
+                    <button class="icon-btn icon-btn--primary">
+                        <span class="icon icon-md icon-add"></span>
+                    </button>
+                    <button class="icon-btn icon-btn--success">
+                        <span class="icon icon-md icon-confirm"></span>
+                    </button>
+                    <button class="icon-btn icon-btn--danger">
+                        <span class="icon icon-md icon-cancel"></span>
+                    </button>
+                    <button class="icon-btn icon-btn--sm">
+                        <span class="icon icon-sm icon-search"></span>
+                    </button>
+                    <button class="icon-btn icon-btn--lg">
+                        <span class="icon icon-lg icon-settings"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Elements Section -->
+        <div class="demo-section">
+            <h2>📝 Form Elements</h2>
+            
+            <div class="demo-item form-demo">
+                <h3>Input Fields</h3>
+                <p>Form inputs with focus states and validation.</p>
+                
+                <div class="form-group">
+                    <label class="form-label">Nome <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="Inserisci il nome">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Settore</label>
+                    <select class="form-select">
+                        <option value="">Seleziona settore</option>
+                        <option value="tech">Tech</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="food">Food</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Note</label>
+                    <textarea class="form-textarea" placeholder="Inserisci le note..."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Città</label>
+                        <input type="text" class="form-input" placeholder="Milano">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CAP</label>
+                        <input type="text" class="form-input" placeholder="20100">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tabs Section -->
+        <div class="demo-section">
+            <h2>📑 Tabs</h2>
+            
+            <div class="demo-item">
+                <h3>Tab Navigation</h3>
+                <p>Interactive tabs with active states and counts.</p>
+                
+                <div class="tabs">
+                    <button class="tab active">
+                        Attivi
+                        <span class="count">10</span>
+                    </button>
+                    <button class="tab">
+                        Archivio
+                        <span class="count">2</span>
+                    </button>
+                    <button class="tab">
+                        Tutti
+                        <span class="count">12</span>
+                    </button>
+                    <button class="tab">
+                        In Revisione
+                        <span class="count">5</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- View Toggle Section -->
+        <div class="demo-section">
+            <h2>🔄 View Toggle</h2>
+            
+            <div class="demo-item">
+                <h3>View Toggle Buttons</h3>
+                <p>Toggle buttons for switching between different views.</p>
+                
+                <div class="view-toggle">
+                    <button class="view-toggle__btn active" aria-label="Vista griglia">
+                        <span class="icon icon-md icon-grid"></span>
+                    </button>
+                    <button class="view-toggle__btn" aria-label="Vista lista">
+                        <span class="icon icon-md icon-list"></span>
+                    </button>
+                    <button class="view-toggle__btn" aria-label="Vista calendario">
+                        <span class="icon icon-md icon-calendar"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters Section -->
+        <div class="demo-section">
+            <h2>🔍 Filters</h2>
+            
+            <div class="demo-item">
+                <h3>Filter Bar</h3>
+                <p>Search and filter controls with enhanced styling.</p>
+                
+                <div class="filters-bar">
+                    <div class="filters-row">
+                        <div class="filter-group search-input-wrapper">
+                            <label class="filter-label">Ricerca</label>
+                            <span class="icon icon-sm icon-search"></span>
+                            <input type="text" class="filter-input" placeholder="Cerca...">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Settore</label>
+                            <select class="filter-select">
+                                <option value="">Tutti i settori</option>
+                                <option value="tech">Tech</option>
+                                <option value="fashion">Fashion</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Ordina per</label>
+                            <select class="filter-select">
+                                <option value="name">Nome</option>
+                                <option value="date">Data</option>
+                                <option value="status">Stato</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons Section -->
+        <div class="demo-section">
+            <h2>⚡ Action Buttons</h2>
+            
+            <div class="demo-item">
+                <h3>Action Button Variants</h3>
+                <p>Small action buttons for quick operations.</p>
+                
+                <div class="demo-buttons">
+                    <button class="action-btn action-btn--primary">
+                        <span class="icon icon-sm icon-add"></span>
+                        Add
+                    </button>
+                    <button class="action-btn action-btn--success">
+                        <span class="icon icon-sm icon-confirm"></span>
+                        Save
+                    </button>
+                    <button class="action-btn action-btn--danger">
+                        <span class="icon icon-sm icon-cancel"></span>
+                        Delete
+                    </button>
+                    <button class="action-btn">
+                        <span class="icon icon-sm icon-edit"></span>
+                        Edit
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status Indicators Section -->
+        <div class="demo-section">
+            <h2>🏷️ Status Indicators</h2>
+            
+            <div class="demo-item">
+                <h3>Status Badges</h3>
+                <p>Badges for displaying status and categories.</p>
+                
+                <div class="status-demo">
+                    <span class="badge badge--primary">Primary</span>
+                    <span class="badge badge--secondary">Secondary</span>
+                    <span class="badge badge--success">Success</span>
+                    <span class="badge badge--warning">Warning</span>
+                    <span class="badge badge--danger">Danger</span>
+                    <span class="badge badge--info">Info</span>
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Task Badges</h3>
+                <p>Specialized badges for RAM matrix roles.</p>
+                
+                <div class="status-demo">
+                    <span class="task-badge task-badge--r">R</span>
+                    <span class="task-badge task-badge--a">A</span>
+                    <span class="task-badge task-badge--c">C</span>
+                    <span class="task-badge task-badge--i">I</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading States Section -->
+        <div class="demo-section">
+            <h2>⏳ Loading States</h2>
+            
+            <div class="demo-item">
+                <h3>Loading Buttons</h3>
+                <p>Buttons with loading animations and states.</p>
+                
+                <div class="loading-demo">
+                    <button class="btn btn--primary btn--loading">Loading...</button>
+                    <button class="btn btn--secondary btn--loading">Processing...</button>
+                    <button class="btn btn--success btn--loading">Saving...</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Accessibility Section -->
+        <div class="demo-section">
+            <h2>♿ Accessibility</h2>
+            
+            <div class="demo-item">
+                <h3>Focus Indicators</h3>
+                <p>All interactive elements have proper focus indicators for keyboard navigation.</p>
+                
+                <div class="demo-buttons">
+                    <button class="btn btn--primary">Focus me (Tab)</button>
+                    <button class="icon-btn">
+                        <span class="icon icon-md icon-home"></span>
+                    </button>
+                    <input type="text" class="form-input" placeholder="Focus me too">
+                </div>
+            </div>
+            
+            <div class="demo-item">
+                <h3>Screen Reader Support</h3>
+                <p>Proper ARIA labels and screen reader only content.</p>
+                
+                <button class="btn btn--primary" aria-label="Aggiungi nuovo cliente">
+                    <span class="icon icon-md icon-add"></span>
+                    <span class="sr-only">Aggiungi nuovo cliente</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Demo interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                });
+            });
+            
+            // View toggle
+            const viewToggles = document.querySelectorAll('.view-toggle__btn');
+            viewToggles.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    viewToggles.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+            
+            // Loading button demo
+            const loadingBtns = document.querySelectorAll('.btn--loading');
+            loadingBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Simulate loading
+                    setTimeout(() => {
+                        btn.classList.remove('btn--loading');
+                        btn.textContent = 'Completed!';
+                        setTimeout(() => {
+                            btn.classList.add('btn--loading');
+                            btn.textContent = btn.textContent.includes('Loading') ? 'Loading...' : 'Processing...';
+                        }, 2000);
+                    }, 3000);
+                });
+            });
+            
+            // Form validation demo
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('blur', () => {
+                    if (input.value.trim() === '') {
+                        input.classList.add('invalid');
+                    } else {
+                        input.classList.remove('invalid');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

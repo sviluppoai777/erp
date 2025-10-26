@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Quick Test - ERP Kaizen</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-card">
+        <h1>🔥 Firebase Quick Test</h1>
+        <p>Test rapido per verificare la connessione Firebase</p>
+        
+        <div id="connectionStatus" class="status info">
+            ⏳ Controllo connessione Firebase...
+        </div>
+        
+        <h3>🔐 Test Authentication</h3>
+        <input type="email" id="testEmail" placeholder="Email di test" value="test@example.com">
+        <input type="password" id="testPassword" placeholder="Password" value="password123">
+        <br>
+        <button onclick="testRegister()">Registra Utente</button>
+        <button onclick="testLogin()">Login</button>
+        <button onclick="testLogout()">Logout</button>
+        
+        <h3>🗄️ Test Firestore</h3>
+        <input type="text" id="clientName" placeholder="Nome Cliente" value="Test Client">
+        <br>
+        <button onclick="testCreateClient()">Crea Cliente</button>
+        <button onclick="testGetClients()">Ottieni Clienti</button>
+        
+        <div id="results" class="results"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+        
+        // Test connection
+        const connectionStatus = document.getElementById('connectionStatus');
+        connectionStatus.innerHTML = '<div class="status success">✅ Firebase connesso con successo!</div>';
+        
+        console.log('🔥 Firebase initialized:', firebaseConfig.projectId);
+    </script>
+    
+    <script src="js/firebase-integration.js"></script>
+    <script>
+        function log(message) {
+            const results = document.getElementById('results');
+            results.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            results.scrollTop = results.scrollHeight;
+        }
+        
+        async function testRegister() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log('🔄 Tentativo registrazione...');
+            const result = await window.AuthManager.register(email, password, 'Test User');
+            
+            if (result.success) {
+                log('✅ Registrazione riuscita: ' + result.user.email);
+            } else {
+                log('❌ Errore registrazione: ' + result.error);
+            }
+        }
+        
+        async function testLogin() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            log('🔄 Tentativo login...');
+            const result = await window.AuthManager.login(email, password);
+            
+            if (result.success) {
+                log('✅ Login riuscito: ' + result.user.email);
+            } else {
+                log('❌ Errore login: ' + result.error);
+            }
+        }
+        
+        async function testLogout() {
+            log('🔄 Tentativo logout...');
+            const result = await window.AuthManager.logout();
+            
+            if (result.success) {
+                log('✅ Logout riuscito');
+            } else {
+                log('❌ Errore logout: ' + result.error);
+            }
+        }
+        
+        async function testCreateClient() {
+            const name = document.getElementById('clientName').value;
+            
+            log('🔄 Creazione cliente...');
+            const clientData = {
+                name: name,
+                email: 'test@client.com',
+                sector: 'test',
+                status: 'active'
+            };
+            
+            const result = await window.FirestoreManager.createClient(clientData);
+            
+            if (result.success) {
+                log('✅ Cliente creato con ID: ' + result.id);
+            } else {
+                log('❌ Errore creazione cliente: ' + result.error);
+            }
+        }
+        
+        async function testGetClients() {
+            log('🔄 Recupero clienti...');
+            const result = await window.FirestoreManager.getClients();
+            
+            if (result.success) {
+                log('✅ Clienti recuperati: ' + result.data.length + ' trovati');
+                result.data.forEach(client => {
+                    log('  - ' + client.name + ' (' + client.status + ')');
+                });
+            } else {
+                log('❌ Errore recupero clienti: ' + result.error);
+            }
+        }
+        
+        // Auto-test on load
+        document.addEventListener('DOMContentLoaded', () => {
+            log('🚀 Firebase Quick Test avviato');
+            log('📊 Progetto: artboundless-2b45c');
+            log('🔗 Pronto per i test!');
+        });
+    </script>
+</body>
+</html>

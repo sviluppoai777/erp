@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAM Matrix - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .ram-matrix-container {
+            padding: var(--space-6);
+            overflow-x: auto;
+        }
+        
+        .ram-matrix-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+        
+        .ram-matrix-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        
+        .ram-matrix-table th,
+        .ram-matrix-table td {
+            padding: var(--space-3);
+            text-align: center;
+            border: 1px solid var(--border-primary);
+        }
+        
+        .ram-matrix-table th {
+            background: var(--bg-secondary);
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+            color: var(--text-primary);
+        }
+        
+        .ram-matrix-table td {
+            font-size: var(--text-sm);
+            position: relative;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .ram-matrix-table td:hover {
+            background: var(--bg-secondary);
+            transform: scale(1.02);
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .ram-matrix-table .task-cell {
+            text-align: left;
+            font-weight: var(--font-medium);
+        }
+        
+        .task-name {
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .task-estimate {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+        
+        .insights-panel {
+            margin-top: var(--space-6);
+            padding: var(--space-6);
+            background: linear-gradient(135deg, var(--warning-50), var(--info-50));
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+        
+        [data-theme="dark"] .insights-panel {
+            background: linear-gradient(135deg, var(--warning-900), var(--info-900));
+        }
+        
+        .insights-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-4);
+        }
+        
+        .insight-item {
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-3);
+        }
+        
+        .insight-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            gap: var(--space-2);
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+        
+        .mode-btn {
+            padding: var(--space-2) var(--space-4);
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .mode-btn.active {
+            background: var(--primary-500);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">← Dashboard</a>
+            <a href="kanban.html" class="btn btn--ghost btn--sm">Kanban</a>
+            <a href="kaizen.html" class="btn btn--ghost btn--sm">Kaizen</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content content--full">
+            <div class="ram-matrix-container">
+                <!-- Header -->
+                <div class="ram-matrix-header">
+                    <div>
+                        <h1 style="margin: 0 0 8px 0;">🎯 RAM Matrix</h1>
+                        <p style="margin: 0; color: var(--text-secondary);">Progetto: E-commerce Moda XYZ • Fase: Backend Development</p>
+                    </div>
+                    <div style="display: flex; gap: var(--space-3); align-items: center;">
+                        <div class="mode-toggle">
+                            <button class="mode-btn active" data-mode="matrix">Matrix</button>
+                            <button class="mode-btn" data-mode="heatmap">Heatmap</button>
+                        </div>
+                        <button class="btn btn--secondary btn--sm">📋 All Phases</button>
+                        <button class="btn btn--secondary btn--sm">📊 Export PDF</button>
+                        <button class="btn btn--primary btn--sm">⚙️ Edit</button>
+                    </div>
+                </div>
+
+                <!-- RAM Matrix Table -->
+                <table class="ram-matrix-table" id="ramMatrix">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Task</th>
+                            <th>Sara<br><small style="font-weight: normal;">PM</small></th>
+                            <th>Marco<br><small style="font-weight: normal;">FE</small></th>
+                            <th>Luca<br><small style="font-weight: normal;">BE</small></th>
+                            <th>Anna<br><small style="font-weight: normal;">Design</small></th>
+                            <th>Paolo<br><small style="font-weight: normal;">QA</small></th>
+                            <th>Cliente</th>
+                            <th>Blocchi</th>
+                            <th>Avg Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="task-cell">
+                                <span class="task-name">Payment API</span>
+                                <span class="task-estimate">⏱️ 6h</span>
+                            </td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="A">A</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--high" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--none" data-role="-">-</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td class="heatmap-cell heatmap-cell--medium" data-role="C">C</td>
+                            <td style="color: var(--success-600); font-weight: bold;">0</td>
+                            <td style="color: var(--success-600); font-weight: bold;">2.3d ✅</td>
+                        </tr>
+                        <tr>
+                            <td class="task-cell">
+                                <span class="task-name">User Auth</span>
+                                <span class="task-estimate">⏱️ 4h</span>
+                            </td>
+                            <td class="heatmap-cell heatmap-cell--medium" data-role="A">A</td>
+                            <td class="heatmap-cell heatmap-cell--high" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--none" data-role="-">-</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td style="color: var(--warning-600); font-weight: bold;">1 ⚠️</td>
+                            <td style="color: var(--warning-600); font-weight: bold;">4.5d ⚠️</td>
+                        </tr>
+                        <tr>
+                            <td class="task-cell">
+                                <span class="task-name">Cart Logic</span>
+                                <span class="task-estimate">⏱️ 8h</span>
+                            </td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="A">A</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--none" data-role="-">-</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td style="color: var(--success-600); font-weight: bold;">0</td>
+                            <td style="color: var(--success-600); font-weight: bold;">1.8d ✅</td>
+                        </tr>
+                        <tr>
+                            <td class="task-cell">
+                                <span class="task-name">Checkout Flow</span>
+                                <span class="task-estimate">⏱️ 12h</span>
+                            </td>
+                            <td class="heatmap-cell heatmap-cell--high" data-role="A">A</td>
+                            <td class="heatmap-cell heatmap-cell--medium" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--medium" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td class="heatmap-cell heatmap-cell--high" data-role="A">A</td>
+                            <td style="color: var(--danger-600); font-weight: bold;">2 🔴</td>
+                            <td style="color: var(--danger-600); font-weight: bold;">7.2d 🔴</td>
+                        </tr>
+                        <tr>
+                            <td class="task-cell">
+                                <span class="task-name">Profile Page</span>
+                                <span class="task-estimate">⏱️ 5h</span>
+                            </td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="A">A</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="R">R</td>
+                            <td class="heatmap-cell heatmap-cell--none" data-role="-">-</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="C">C</td>
+                            <td class="heatmap-cell heatmap-cell--low" data-role="I">I</td>
+                            <td class="heatmap-cell heatmap-cell--none" data-role="-">-</td>
+                            <td style="color: var(--success-600); font-weight: bold;">0</td>
+                            <td style="color: var(--success-600); font-weight: bold;">2.1d ✅</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Kaizen Insights -->
+                <div class="insights-panel">
+                    <h3 class="insights-title">⚠️ KAIZEN INSIGHTS</h3>
+                    
+                    <div class="insight-item">
+                        <div style="display: flex; align-items: start; gap: var(--space-3);">
+                            <div style="font-size: 2rem;">⚠️</div>
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 8px 0; color: var(--warning-700);">Sara (A) ha 8 approvazioni pending > 2 giorni</h4>
+                                <p style="margin: 0 0 12px 0; color: var(--text-secondary); font-size: var(--text-sm);">
+                                    Il ruolo di Accountable è sovraccarico, causando rallentamenti nel flusso di lavoro.
+                                </p>
+                                <div style="display: flex; gap: var(--space-2);">
+                                    <button class="btn btn--primary btn--sm">💡 Applica Suggerimento</button>
+                                    <button class="btn btn--ghost btn--sm">Dettagli</button>
+                                </div>
+                                <div style="margin-top: 12px; padding: 12px; background: var(--warning-50); border-radius: var(--radius-md); font-size: var(--text-sm);">
+                                    <strong>Suggerimento AI:</strong> Delegare alcune approvazioni tecniche a Luca (Tech Lead) per distribuire il carico di lavoro.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div style="display: flex; align-items: start; gap: var(--space-3);">
+                            <div style="font-size: 2rem;">🟡</div>
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 8px 0; color: var(--info-700);">User Auth: troppi (C) - 3 persone per feedback</h4>
+                                <p style="margin: 0 0 12px 0; color: var(--text-secondary); font-size: var(--text-sm);">
+                                    Avere troppe persone in Consulted può rallentare le decisioni e creare confusion e.
+                                </p>
+                                <div style="display: flex; gap: var(--space-2);">
+                                    <button class="btn btn--primary btn--sm">💡 Applica Suggerimento</button>
+                                    <button class="btn btn--ghost btn--sm">Ignora</button>
+                                </div>
+                                <div style="margin-top: 12px; padding: 12px; background: var(--info-50); border-radius: var(--radius-md); font-size: var(--text-sm);">
+                                    <strong>Suggerimento AI:</strong> Ridurre a 1-2 persone chiave in Consulted. Spostare Paolo da C a I (basta tenerlo informato).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div style="display: flex; align-items: start; gap: var(--space-3);">
+                            <div style="font-size: 2rem;">🔴</div>
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 8px 0; color: var(--danger-700);">Checkout Flow: Lead Time 7.2 giorni (3x più lungo della media)</h4>
+                                <p style="margin: 0 0 12px 0; color: var(--text-secondary); font-size: var(--text-sm);">
+                                    Questo task ha 2 Accountable (Sara + Cliente), creando rallentamenti nelle approvazioni.
+                                </p>
+                                <div style="display: flex; gap: var(--space-2);">
+                                    <button class="btn btn--primary btn--sm">📊 Analizza Dettagli</button>
+                                    <button class="btn btn--secondary btn--sm">📝 Crea Kaizen</button>
+                                </div>
+                                <div style="margin-top: 12px; padding: 12px; background: var(--danger-50); border-radius: var(--radius-md); font-size: var(--text-sm);">
+                                    <strong>Suggerimento AI:</strong> Consolidare le approvazioni: Sara approva tecnicamente, poi presenta al Cliente solo una volta completato.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div style="margin-top: var(--space-6); display: flex; gap: var(--space-3); justify-content: center;">
+                    <button class="btn btn--secondary">📄 Export PDF</button>
+                    <button class="btn btn--secondary">📊 Export CSV</button>
+                    <button class="btn btn--secondary">🖼️ Export Image</button>
+                    <button class="btn btn--secondary">📧 Invia via Email</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Toggle matrix/heatmap mode
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const mode = this.dataset.mode;
+                const matrix = document.getElementById('ramMatrix');
+                
+                if (mode === 'heatmap') {
+                    matrix.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        matrix.style.transform = 'scale(1)';
+                    }, 200);
+                }
+            });
+        });
+
+        // Cell click handler
+        document.querySelectorAll('.heatmap-cell').forEach(cell => {
+            cell.addEventListener('click', function() {
+                const role = this.dataset.role;
+                if (role && role !== '-') {
+                    alert(`Role: ${role}\nClick per modificare o vedere dettagli`);
+                }
+            });
+        });
+
+        // Export handlers
+        document.querySelectorAll('.btn--secondary').forEach(btn => {
+            if (btn.textContent.includes('Export') || btn.textContent.includes('Invia')) {
+                btn.addEventListener('click', function() {
+                    const action = this.textContent.trim();
+                    console.log('Export action:', action);
+                    // Simulate export
+                    const toast = document.createElement('div');
+                    toast.textContent = `${action} in corso...`;
+                    toast.style.cssText = `
+                        position: fixed;
+                        bottom: 32px;
+                        right: 32px;
+                        padding: 16px 24px;
+                        background: var(--success-500);
+                        color: white;
+                        border-radius: 8px;
+                        box-shadow: var(--shadow-lg);
+                        z-index: 9999;
+                        animation: slideUp 0.3s ease;
+                    `;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2000);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

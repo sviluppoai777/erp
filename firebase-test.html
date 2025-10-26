@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/icons.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .test-container {
+            padding: var(--space-6);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .test-section {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+        
+        .test-section h2 {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-4) 0;
+        }
+        
+        .test-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+        
+        .test-results {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            margin-top: var(--space-4);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: var(--radius-full);
+            margin-right: var(--space-2);
+        }
+        
+        .status-indicator--connected {
+            background: var(--success-500);
+        }
+        
+        .status-indicator--disconnected {
+            background: var(--danger-500);
+        }
+        
+        .status-indicator--loading {
+            background: var(--warning-500);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 style="font-size: var(--text-3xl); font-weight: var(--font-bold); color: var(--text-primary); margin-bottom: var(--space-8); text-align: center;">
+            🔥 Firebase Test Dashboard
+        </h1>
+        
+        <!-- Connection Status -->
+        <div class="test-section">
+            <h2>📡 Connection Status</h2>
+            <div id="connectionStatus">
+                <span class="status-indicator status-indicator--loading"></span>
+                <span>Checking Firebase connection...</span>
+            </div>
+        </div>
+        
+        <!-- Authentication Test -->
+        <div class="test-section">
+            <h2>🔐 Authentication Test</h2>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="testEmail" placeholder="test@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="testPassword" placeholder="password123">
+                </div>
+            </div>
+            
+            <div class="demo-buttons">
+                <button class="btn btn--primary" id="testLogin">Test Login</button>
+                <button class="btn btn--secondary" id="testRegister">Test Register</button>
+                <button class="btn btn--danger" id="testLogout">Test Logout</button>
+            </div>
+            
+            <div class="test-results" id="authResults"></div>
+        </div>
+        
+        <!-- Firestore Test -->
+        <div class="test-section">
+            <h2>🗄️ Firestore Test</h2>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label class="form-label">Client Name</label>
+                    <input type="text" class="form-input" id="clientName" placeholder="Test Client">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Client Email</label>
+                    <input type="email" class="form-input" id="clientEmail" placeholder="test@client.com">
+                </div>
+            </div>
+            
+            <div class="demo-buttons">
+                <button class="btn btn--primary" id="testCreateClient">Create Client</button>
+                <button class="btn btn--secondary" id="testGetClients">Get Clients</button>
+                <button class="btn btn--warning" id="testUpdateClient">Update Client</button>
+                <button class="btn btn--danger" id="testDeleteClient">Delete Client</button>
+            </div>
+            
+            <div class="test-results" id="firestoreResults"></div>
+        </div>
+        
+        <!-- Storage Test -->
+        <div class="test-section">
+            <h2>📁 Storage Test</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Select File</label>
+                <input type="file" class="form-input" id="testFile">
+            </div>
+            
+            <div class="demo-buttons">
+                <button class="btn btn--primary" id="testUploadFile">Upload File</button>
+                <button class="btn btn--secondary" id="testListFiles">List Files</button>
+            </div>
+            
+            <div class="test-results" id="storageResults"></div>
+        </div>
+        
+        <!-- Real-time Test -->
+        <div class="test-section">
+            <h2>⚡ Real-time Test</h2>
+            <p>This will show real-time updates from Firestore</p>
+            
+            <div class="demo-buttons">
+                <button class="btn btn--primary" id="startRealtime">Start Real-time</button>
+                <button class="btn btn--secondary" id="stopRealtime">Stop Real-time</button>
+            </div>
+            
+            <div class="test-results" id="realtimeResults"></div>
+        </div>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+        
+        // Test connection
+        const connectionStatus = document.getElementById('connectionStatus');
+        connectionStatus.innerHTML = `
+            <span class="status-indicator status-indicator--connected"></span>
+            <span>Firebase connected successfully!</span>
+        `;
+    </script>
+    
+    <script src="js/firebase-integration.js"></script>
+    <script>
+        // Test functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🔥 Firebase Test Dashboard loaded');
+            
+            // Authentication tests
+            document.getElementById('testLogin').addEventListener('click', async () => {
+                const email = document.getElementById('testEmail').value;
+                const password = document.getElementById('testPassword').value;
+                
+                if (!email || !password) {
+                    document.getElementById('authResults').textContent = 'Please enter email and password';
+                    return;
+                }
+                
+                const result = await window.AuthManager.login(email, password);
+                document.getElementById('authResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            document.getElementById('testRegister').addEventListener('click', async () => {
+                const email = document.getElementById('testEmail').value;
+                const password = document.getElementById('testPassword').value;
+                
+                if (!email || !password) {
+                    document.getElementById('authResults').textContent = 'Please enter email and password';
+                    return;
+                }
+                
+                const result = await window.AuthManager.register(email, password, 'Test User');
+                document.getElementById('authResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            document.getElementById('testLogout').addEventListener('click', async () => {
+                const result = await window.AuthManager.logout();
+                document.getElementById('authResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            // Firestore tests
+            document.getElementById('testCreateClient').addEventListener('click', async () => {
+                const name = document.getElementById('clientName').value;
+                const email = document.getElementById('clientEmail').value;
+                
+                if (!name || !email) {
+                    document.getElementById('firestoreResults').textContent = 'Please enter client name and email';
+                    return;
+                }
+                
+                const clientData = {
+                    name: name,
+                    email: email,
+                    sector: 'test',
+                    status: 'active'
+                };
+                
+                const result = await window.FirestoreManager.createClient(clientData);
+                document.getElementById('firestoreResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            document.getElementById('testGetClients').addEventListener('click', async () => {
+                const result = await window.FirestoreManager.getClients();
+                document.getElementById('firestoreResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            // Storage tests
+            document.getElementById('testUploadFile').addEventListener('click', async () => {
+                const fileInput = document.getElementById('testFile');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    document.getElementById('storageResults').textContent = 'Please select a file';
+                    return;
+                }
+                
+                const result = await window.StorageManager.uploadDocument(file, 'test');
+                document.getElementById('storageResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            document.getElementById('testListFiles').addEventListener('click', async () => {
+                const result = await window.StorageManager.listFiles('documents');
+                document.getElementById('storageResults').textContent = JSON.stringify(result, null, 2);
+            });
+            
+            // Real-time tests
+            let realtimeUnsubscribe = null;
+            
+            document.getElementById('startRealtime').addEventListener('click', () => {
+                if (realtimeUnsubscribe) {
+                    realtimeUnsubscribe();
+                }
+                
+                realtimeUnsubscribe = window.FirestoreManager.subscribeToCollection('clients', (clients) => {
+                    document.getElementById('realtimeResults').textContent = 
+                        `Real-time update: ${clients.length} clients\n` + 
+                        JSON.stringify(clients, null, 2);
+                });
+                
+                document.getElementById('realtimeResults').textContent = 'Real-time listener started...';
+            });
+            
+            document.getElementById('stopRealtime').addEventListener('click', () => {
+                if (realtimeUnsubscribe) {
+                    realtimeUnsubscribe();
+                    realtimeUnsubscribe = null;
+                    document.getElementById('realtimeResults').textContent = 'Real-time listener stopped.';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

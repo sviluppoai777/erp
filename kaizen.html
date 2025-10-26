@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaizen Dashboard - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .kaizen-container {
+            padding: var(--space-6);
+        }
+        
+        .kaizen-tabs {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-6);
+            border-bottom: 2px solid var(--border-primary);
+        }
+        
+        .kaizen-tab {
+            padding: var(--space-3) var(--space-4);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: -2px;
+        }
+        
+        .kaizen-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+        
+        .kaizen-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-500);
+            font-weight: var(--font-semibold);
+        }
+        
+        .waste-card {
+            padding: var(--space-6);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-4);
+            transition: all var(--transition-base);
+        }
+        
+        .waste-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        .waste-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+        
+        .waste-severity {
+            font-size: 2rem;
+        }
+        
+        .waste-info {
+            flex: 1;
+        }
+        
+        .waste-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin: 0 0 var(--space-1) 0;
+        }
+        
+        .waste-impact {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .suggestion-card {
+            padding: var(--space-5);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-4);
+            transition: all var(--transition-base);
+            position: relative;
+        }
+        
+        .suggestion-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        
+        .suggestion-votes {
+            position: absolute;
+            top: var(--space-4);
+            right: var(--space-4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-1);
+        }
+        
+        .vote-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .vote-btn:hover {
+            background: var(--primary-50);
+            border-color: var(--primary-500);
+            transform: scale(1.1);
+        }
+        
+        .vote-btn.voted {
+            background: var(--primary-500);
+            border-color: var(--primary-600);
+            color: white;
+        }
+        
+        .vote-count {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+        }
+        
+        .suggestion-content {
+            padding-right: 80px;
+        }
+        
+        .suggestion-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-3);
+            font-size: var(--text-sm);
+            color: var(--text-tertiary);
+        }
+        
+        .suggestion-status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+        }
+        
+        .status--pending {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+        
+        .status--in-progress {
+            background: var(--info-100);
+            color: var(--info-700);
+        }
+        
+        .status--completed {
+            background: var(--success-100);
+            color: var(--success-700);
+        }
+        
+        .leaderboard-podium {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        
+        .podium-card {
+            text-align: center;
+            padding: var(--space-6);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            position: relative;
+        }
+        
+        .podium-card.first {
+            order: 2;
+            transform: translateY(-20px);
+            border-color: var(--warning-500);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+        }
+        
+        .podium-card.second {
+            order: 1;
+        }
+        
+        .podium-card.third {
+            order: 3;
+        }
+        
+        .podium-medal {
+            font-size: 3rem;
+            margin-bottom: var(--space-2);
+        }
+        
+        .podium-name {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+        
+        .podium-stats {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        
+        .metric-card {
+            padding: var(--space-5);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+        }
+        
+        .metric-value.positive {
+            color: var(--success-600);
+        }
+        
+        .metric-value.negative {
+            color: var(--danger-600);
+        }
+        
+        .metric-label {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-1);
+        }
+        
+        .metric-trend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+        }
+        
+        .trend-up {
+            color: var(--success-600);
+        }
+        
+        .trend-down {
+            color: var(--danger-600);
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">← Dashboard</a>
+            <a href="kanban.html" class="btn btn--ghost btn--sm">Kanban</a>
+            <a href="ram-matrix.html" class="btn btn--ghost btn--sm">RAM Matrix</a>
+            <button class="btn btn--primary btn--sm">💡 Nuovo Suggerimento</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content content--full">
+            <div class="kaizen-container">
+                <h1 style="margin: 0 0 var(--space-2) 0;">💡 Kaizen Dashboard</h1>
+                <p style="margin: 0 0 var(--space-6) 0; color: var(--text-secondary);">Miglioramento Continuo • 改善</p>
+
+                <!-- Tabs -->
+                <div class="kaizen-tabs">
+                    <button class="kaizen-tab active" data-tab="wastes">🔥 Sprechi</button>
+                    <button class="kaizen-tab" data-tab="suggestions">💬 Suggerimenti</button>
+                    <button class="kaizen-tab" data-tab="metrics">📊 Metriche</button>
+                    <button class="kaizen-tab" data-tab="leaderboard">🏆 Leaderboard</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="tab-wastes" class="tab-content">
+                    <div class="waste-card">
+                        <div class="waste-header">
+                            <div class="waste-severity">🔴</div>
+                            <div class="waste-info">
+                                <h3 class="waste-title">Context Switching (CRITICO)</h3>
+                                <p class="waste-impact">Impact: -40% produttività stimata</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: var(--space-4);">
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                <strong>Marco:</strong> 12 task diversi in un giorno<br>
+                                Passare continuamente da un contesto all'altro riduce drasticamente la produttività.
+                            </p>
+                            <div style="padding: var(--space-3); background: var(--danger-50); border-radius: var(--radius-md); font-size: var(--text-sm);">
+                                <strong>💡 3 Suggerimenti disponibili:</strong>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>Bloccare tempo dedicato per deep work (3-4h consecutive)</li>
+                                    <li>Limitare WIP a massimo 3 task in parallelo</li>
+                                    <li>Raggruppare task simili (es. tutti frontend insieme)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: var(--space-2);">
+                            <button class="btn btn--primary btn--sm">📊 Vedi Dettagli</button>
+                            <button class="btn btn--secondary btn--sm">💡 Vedi Suggerimenti</button>
+                        </div>
+                    </div>
+
+                    <div class="waste-card">
+                        <div class="waste-header">
+                            <div class="waste-severity">🟡</div>
+                            <div class="waste-info">
+                                <h3 class="waste-title">Waiting Time (MEDIO)</h3>
+                                <p class="waste-impact">Impact: +2.8 giorni lead time</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: var(--space-4);">
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                <strong>Design → Development:</strong> 2.8 giorni media<br>
+                                Target: &lt;1 giorno
+                            </p>
+                            <div style="padding: var(--space-3); background: var(--warning-50); border-radius: var(--radius-md); font-size: var(--text-sm);">
+                                <strong>💡 2 Suggerimenti disponibili:</strong>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>Implementare design handoff meeting giornaliero</li>
+                                    <li>Creare checklist design-ready per passaggio</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: var(--space-2);">
+                            <button class="btn btn--primary btn--sm">📊 Vedi Dettagli</button>
+                            <button class="btn btn--secondary btn--sm">💡 Vedi Suggerimenti</button>
+                        </div>
+                    </div>
+
+                    <div class="waste-card">
+                        <div class="waste-header">
+                            <div class="waste-severity">🟢</div>
+                            <div class="waste-info">
+                                <h3 class="waste-title">Work in Progress - WIP (BASSO)</h3>
+                                <p class="waste-impact">Situazione sotto controllo ✅</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: var(--space-4);">
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                <strong>WIP Attuale:</strong> 15 task in progress (limite: 20)<br>
+                                <strong>Trend:</strong> -5% ultima settimana ✅
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-suggestions" class="tab-content" style="display: none;">
+                    <div class="suggestion-card">
+                        <div class="suggestion-votes">
+                            <button class="vote-btn" onclick="vote(this)">👍</button>
+                            <div class="vote-count">12</div>
+                        </div>
+                        <div class="suggestion-content">
+                            <h3 style="margin: 0 0 var(--space-2) 0; font-size: var(--text-lg);">
+                                Automatizzare deploy su staging
+                            </h3>
+                            <div class="suggestion-meta">
+                                <span>👨‍💻 by Luca</span>
+                                <span>•</span>
+                                <span>3 giorni fa</span>
+                                <span>•</span>
+                                <span class="suggestion-status status--pending">Pending</span>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                Attualmente il deploy su staging richiede un processo manuale di circa 30 minuti. 
+                                Automatizzando con GitHub Actions potremmo ridurlo a 5 minuti e eliminare errori umani.
+                            </p>
+                            <div style="padding: var(--space-3); background: var(--success-50); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                                <strong>Impact stimato:</strong> -2h per deploy • -90% errori deployment
+                            </div>
+                            <div style="display: flex; gap: var(--space-2);">
+                                <button class="btn btn--success btn--sm">✅ Implementa</button>
+                                <button class="btn btn--secondary btn--sm">💬 3 Commenti</button>
+                                <button class="btn btn--ghost btn--sm">📋 Crea Task</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card">
+                        <div class="suggestion-votes">
+                            <button class="vote-btn voted" onclick="vote(this)">👍</button>
+                            <div class="vote-count">8</div>
+                        </div>
+                        <div class="suggestion-content">
+                            <h3 style="margin: 0 0 var(--space-2) 0; font-size: var(--text-lg);">
+                                Template RAM per progetti ricorrenti
+                            </h3>
+                            <div class="suggestion-meta">
+                                <span>👩‍💼 by Sara</span>
+                                <span>•</span>
+                                <span>1 giorno fa</span>
+                                <span>•</span>
+                                <span class="suggestion-status status--in-progress">🔄 In Progress (60%)</span>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                Creare template RAM pre-compilati per i tipi di progetto più comuni (e-commerce, landing page, app mobile) 
+                                per velocizzare il setup iniziale.
+                            </p>
+                            <div style="padding: var(--space-3); background: var(--info-50); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                                <strong>Impact stimato:</strong> -30 min setup progetto • +Consistency
+                                <div style="margin-top: 8px;">
+                                    <div class="progress-bar">
+                                        <div class="progress-bar__fill" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: var(--space-2);">
+                                <button class="btn btn--primary btn--sm">📊 Track Progress</button>
+                                <button class="btn btn--secondary btn--sm">💬 5 Commenti</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-card">
+                        <div class="suggestion-votes">
+                            <button class="vote-btn" onclick="vote(this)">👍</button>
+                            <div class="vote-count">5</div>
+                        </div>
+                        <div class="suggestion-content">
+                            <h3 style="margin: 0 0 var(--space-2) 0; font-size: var(--text-lg);">
+                                Daily standup da 30min a 15min
+                            </h3>
+                            <div class="suggestion-meta">
+                                <span>👨‍💻 by Marco</span>
+                                <span>•</span>
+                                <span>Oggi</span>
+                                <span>•</span>
+                                <span class="suggestion-status status--pending">Pending</span>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                Gli standup si stanno allungando troppo. Propongo format più stringente: 
+                                1 min a persona, max 3 punti (fatto, farò, blockers).
+                            </p>
+                            <div style="padding: var(--space-3); background: var(--success-50); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                                <strong>Impact stimato:</strong> +75min/settimana team (5 persone)
+                            </div>
+                            <div style="display: flex; gap: var(--space-2);">
+                                <button class="btn btn--success btn--sm">✅ Prova 1 settimana</button>
+                                <button class="btn btn--secondary btn--sm">💬 Commenta</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; padding: var(--space-8);">
+                        <button class="btn btn--primary btn--lg">➕ Nuovo Suggerimento Kaizen</button>
+                    </div>
+                </div>
+
+                <div id="tab-metrics" class="tab-content" style="display: none;">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Lead Time</div>
+                            <div class="metric-value positive">3.2d</div>
+                            <div class="metric-trend trend-down">
+                                <span>↓ -12%</span>
+                                <span style="color: var(--text-tertiary);">vs last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Cycle Time</div>
+                            <div class="metric-value positive">1.8d</div>
+                            <div class="metric-trend trend-down">
+                                <span>↓ -8%</span>
+                                <span style="color: var(--text-tertiary);">vs last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Bug Rate</div>
+                            <div class="metric-value positive">2.1%</div>
+                            <div class="metric-trend trend-down">
+                                <span>↓ -25%</span>
+                                <span style="color: var(--text-tertiary);">vs last month</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Team Utilization</div>
+                            <div class="metric-value positive">85%</div>
+                            <div class="metric-trend trend-down">
+                                <span>↓ -2%</span>
+                                <span style="color: var(--text-tertiary);">target: 80-90%</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Velocity</div>
+                            <div class="metric-value positive">42 SP</div>
+                            <div class="metric-trend trend-up">
+                                <span>↑ +10.5%</span>
+                                <span style="color: var(--text-tertiary);">vs last sprint</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Client Satisfaction</div>
+                            <div class="metric-value positive">4.8/5</div>
+                            <div class="metric-trend trend-up">
+                                <span>↑ +0.3</span>
+                                <span style="color: var(--text-tertiary);">vs last quarter</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart placeholder -->
+                    <div style="margin-top: var(--space-8);">
+                        <h3 style="margin-bottom: var(--space-4);">📈 Trend Ultimi 6 Mesi</h3>
+                        <div style="padding: var(--space-8); background: var(--bg-primary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); text-align: center; color: var(--text-tertiary);">
+                            [Chart.js Velocity Trend Graph Here]<br>
+                            <small>Integrazione Chart.js per grafici interattivi</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-leaderboard" class="tab-content" style="display: none;">
+                    <h3 style="text-align: center; margin-bottom: var(--space-6);">🏆 Kaizen Champions Questo Mese</h3>
+                    
+                    <div class="leaderboard-podium">
+                        <div class="podium-card first">
+                            <div class="podium-medal">🥇</div>
+                            <div class="podium-name">Luca</div>
+                            <div class="podium-stats">
+                                <strong>8 suggerimenti</strong><br>
+                                5 implementati ✅<br>
+                                Impact: 12h/mese risparmiate
+                            </div>
+                        </div>
+
+                        <div class="podium-card second">
+                            <div class="podium-medal">🥈</div>
+                            <div class="podium-name">Sara</div>
+                            <div class="podium-stats">
+                                <strong>5 suggerimenti</strong><br>
+                                3 implementati ✅<br>
+                                Impact: 8h/mese risparmiate
+                            </div>
+                        </div>
+
+                        <div class="podium-card third">
+                            <div class="podium-medal">🥉</div>
+                            <div class="podium-name">Marco</div>
+                            <div class="podium-stats">
+                                <strong>4 suggerimenti</strong><br>
+                                4 implementati ✅<br>
+                                Impact: 6h/mese risparmiate
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: var(--space-8); margin-bottom: var(--space-4);">📊 Classifica Completa</h3>
+                    
+                    <div style="background: var(--bg-primary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); overflow: hidden;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: var(--bg-secondary);">
+                                    <th style="padding: var(--space-3); text-align: left;">#</th>
+                                    <th style="padding: var(--space-3); text-align: left;">Nome</th>
+                                    <th style="padding: var(--space-3); text-align: center;">Suggerimenti</th>
+                                    <th style="padding: var(--space-3); text-align: center;">Implementati</th>
+                                    <th style="padding: var(--space-3); text-align: center;">Impact</th>
+                                    <th style="padding: var(--space-3); text-align: center;">Punti</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: var(--space-3);">1</td>
+                                    <td style="padding: var(--space-3); font-weight: var(--font-semibold);">Luca</td>
+                                    <td style="padding: var(--space-3); text-align: center;">8</td>
+                                    <td style="padding: var(--space-3); text-align: center;">5 ✅</td>
+                                    <td style="padding: var(--space-3); text-align: center; color: var(--success-600);">12h/mese</td>
+                                    <td style="padding: var(--space-3); text-align: center; font-weight: var(--font-bold); color: var(--primary-600);">850</td>
+                                </tr>
+                                <tr style="background: var(--bg-secondary);">
+                                    <td style="padding: var(--space-3);">2</td>
+                                    <td style="padding: var(--space-3); font-weight: var(--font-semibold);">Sara</td>
+                                    <td style="padding: var(--space-3); text-align: center;">5</td>
+                                    <td style="padding: var(--space-3); text-align: center;">3 ✅</td>
+                                    <td style="padding: var(--space-3); text-align: center; color: var(--success-600);">8h/mese</td>
+                                    <td style="padding: var(--space-3); text-align: center; font-weight: var(--font-bold); color: var(--primary-600);">720</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--space-3);">3</td>
+                                    <td style="padding: var(--space-3); font-weight: var(--font-semibold);">Marco</td>
+                                    <td style="padding: var(--space-3); text-align: center;">4</td>
+                                    <td style="padding: var(--space-3); text-align: center;">4 ✅</td>
+                                    <td style="padding: var(--space-3); text-align: center; color: var(--success-600);">6h/mese</td>
+                                    <td style="padding: var(--space-3); text-align: center; font-weight: var(--font-bold); color: var(--primary-600);">680</td>
+                                </tr>
+                                <tr style="background: var(--bg-secondary);">
+                                    <td style="padding: var(--space-3);">4</td>
+                                    <td style="padding: var(--space-3); font-weight: var(--font-semibold);">Anna</td>
+                                    <td style="padding: var(--space-3); text-align: center;">3</td>
+                                    <td style="padding: var(--space-3); text-align: center;">2 ✅</td>
+                                    <td style="padding: var(--space-3); text-align: center; color: var(--success-600);">5h/mese</td>
+                                    <td style="padding: var(--space-3); text-align: center; font-weight: var(--font-bold); color: var(--primary-600);">550</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--space-3);">5</td>
+                                    <td style="padding: var(--space-3); font-weight: var(--font-semibold);">Paolo</td>
+                                    <td style="padding: var(--space-3); text-align: center;">2</td>
+                                    <td style="padding: var(--space-3); text-align: center;">1 ✅</td>
+                                    <td style="padding: var(--space-3); text-align: center; color: var(--success-600);">3h/mese</td>
+                                    <td style="padding: var(--space-3); text-align: center; font-weight: var(--font-bold); color: var(--primary-600);">420</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.kaizen-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active from all tabs
+                document.querySelectorAll('.kaizen-tab').forEach(t => t.classList.remove('active'));
+                // Hide all content
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                
+                // Activate clicked tab
+                this.classList.add('active');
+                const tabName = this.dataset.tab;
+                document.getElementById(`tab-${tabName}`).style.display = 'block';
+            });
+        });
+
+        // Voting system
+        function vote(btn) {
+            const isVoted = btn.classList.contains('voted');
+            const countEl = btn.nextElementSibling;
+            let count = parseInt(countEl.textContent);
+            
+            if (isVoted) {
+                btn.classList.remove('voted');
+                count--;
+            } else {
+                btn.classList.add('voted');
+                count++;
+            }
+            
+            countEl.textContent = count;
+            
+            // Animation
+            countEl.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                countEl.style.transform = 'scale(1)';
+            }, 200);
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

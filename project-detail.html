@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Detail - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .project-detail-container {
+            padding: var(--space-6);
+        }
+
+        .project-hero {
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            color: white;
+            margin-bottom: var(--space-6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .project-hero__content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-hero__header {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+
+        .project-title-area h1 {
+            font-size: var(--text-4xl);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .project-meta {
+            display: flex;
+            gap: var(--space-4);
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .project-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: var(--space-4);
+            margin-top: var(--space-6);
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: var(--space-3);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-box__value {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-1);
+        }
+
+        .stat-box__label {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        /* Tabs */
+        .project-tabs {
+            display: flex;
+            gap: var(--space-2);
+            border-bottom: 2px solid var(--border-primary);
+            margin-bottom: var(--space-6);
+            overflow-x: auto;
+        }
+
+        .project-tab {
+            padding: var(--space-3) var(--space-4);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            margin-bottom: -2px;
+        }
+
+        .project-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .project-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-500);
+            font-weight: var(--font-semibold);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Files Section */
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .file-card {
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-card:hover {
+            border-color: var(--primary-500);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-100);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-3);
+        }
+
+        .file-name {
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-1);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-meta {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .activity-item {
+            display: flex;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: var(--font-semibold);
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+
+        .activity-author {
+            font-weight: var(--font-semibold);
+        }
+
+        .activity-time {
+            font-size: var(--text-sm);
+            color: var(--text-tertiary);
+        }
+
+        .activity-text {
+            color: var(--text-secondary);
+            line-height: var(--leading-relaxed);
+        }
+
+        /* Team Grid */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .team-member-card {
+            padding: var(--space-5);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        .team-member-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .member-avatar-large {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-3);
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: white;
+        }
+
+        .member-name {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin-bottom: var(--space-1);
+        }
+
+        .member-role {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-3);
+        }
+
+        .member-workload {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+        }
+
+        .workload-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .workload-fill {
+            height: 100%;
+            background: var(--primary-500);
+            border-radius: var(--radius-full);
+        }
+
+        /* Budget Breakdown */
+        .budget-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-6);
+        }
+
+        .budget-chart {
+            padding: var(--space-6);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+
+        .budget-items {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+
+        .budget-label {
+            font-weight: var(--font-medium);
+        }
+
+        .budget-value {
+            font-weight: var(--font-bold);
+            color: var(--primary-600);
+        }
+
+        @media (max-width: 768px) {
+            .project-hero {
+                padding: var(--space-6);
+            }
+
+            .project-hero__header {
+                flex-direction: column;
+                gap: var(--space-4);
+            }
+
+            .budget-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">← Dashboard</a>
+            <a href="kanban.html" class="btn btn--ghost btn--sm">Kanban</a>
+            <a href="timeline.html" class="btn btn--ghost btn--sm">Timeline</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content content--full">
+            <div class="project-detail-container">
+                <!-- Hero Section -->
+                <div class="project-hero">
+                    <div class="project-hero__content">
+                        <div class="project-hero__header">
+                            <div class="project-title-area">
+                                <h1>🚀 E-commerce Moda XYZ</h1>
+                                <div class="project-meta">
+                                    <span>👥 Cliente: <a href="client-detail.html?id=1" style="color: white; text-decoration: underline;">ABC Fashion</a></span>
+                                    <span>•</span>
+                                    <span>👨‍💼 PM: Sara Bianchi</span>
+                                    <span>•</span>
+                                    <span>📅 Set 2024 - Dic 2024</span>
+                                </div>
+                            </div>
+                            <div class="project-actions">
+                                <button class="btn btn--ghost" style="color: white; border-color: rgba(255,255,255,0.3);">⭐ Favorite</button>
+                                <button class="btn btn--ghost" style="color: white; border-color: rgba(255,255,255,0.3);">⚙️ Settings</button>
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="project-stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-box__value">80%</div>
+                                <div class="stat-box__label">Progress</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-box__value">€42k</div>
+                                <div class="stat-box__label">Budget Used</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-box__value">-3d</div>
+                                <div class="stat-box__label">Schedule</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-box__value">45</div>
+                                <div class="stat-box__label">Tasks Done</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-box__value">5</div>
+                                <div class="stat-box__label">Team Members</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-box__value">🚦 Green</div>
+                                <div class="stat-box__label">Health</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="project-tabs">
+                    <button class="project-tab active" data-tab="overview">📊 Overview</button>
+                    <button class="project-tab" data-tab="timeline">📅 Timeline</button>
+                    <button class="project-tab" data-tab="files">📁 Files (23)</button>
+                    <button class="project-tab" data-tab="team">👥 Team (5)</button>
+                    <button class="project-tab" data-tab="budget">💰 Budget</button>
+                    <button class="project-tab" data-tab="activity">🔔 Activity</button>
+                </div>
+
+                <!-- Tab: Overview -->
+                <div id="tab-overview" class="tab-content active">
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6);">
+                        <div>
+                            <h2 style="margin-bottom: var(--space-4);">📋 Descrizione Progetto</h2>
+                            <div class="card">
+                                <p style="line-height: var(--leading-relaxed); color: var(--text-secondary); margin-bottom: var(--space-4);">
+                                    Sviluppo completo di una piattaforma e-commerce moderna per il settore moda. 
+                                    Include design UI/UX, sviluppo frontend con React, backend con Node.js, 
+                                    integrazione payment gateway, sistema di gestione ordini e admin panel.
+                                </p>
+                                <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+                                    <span class="badge" style="background: var(--primary-100); color: var(--primary-700);">React</span>
+                                    <span class="badge" style="background: var(--success-100); color: var(--success-700);">Node.js</span>
+                                    <span class="badge" style="background: var(--info-100); color: var(--info-700);">MongoDB</span>
+                                    <span class="badge" style="background: var(--warning-100); color: var(--warning-700);">Stripe</span>
+                                </div>
+                            </div>
+
+                            <h2 style="margin: var(--space-6) 0 var(--space-4) 0;">🎯 Current Phase</h2>
+                            <div class="card">
+                                <div style="margin-bottom: var(--space-4);">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                                        <strong>Backend Development</strong>
+                                        <span style="color: var(--primary-600);">80%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-bar__fill" style="width: 80%;"></div>
+                                    </div>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                    In corso sviluppo API backend, implementazione autenticazione e integrazione database.
+                                </p>
+                                <button class="btn btn--primary">Vedi RAM Matrix Fase</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 style="margin-bottom: var(--space-4);">⚠️ Bottlenecks</h2>
+                            <div class="card" style="border-left: 4px solid var(--danger-500); margin-bottom: var(--space-4);">
+                                <h4 style="margin: 0 0 var(--space-2) 0; color: var(--danger-700);">Approvazione Cliente: Design Checkout</h4>
+                                <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                    In attesa da 5 giorni • Blocking: 3 task
+                                </p>
+                                <div style="display: flex; gap: var(--space-2);">
+                                    <button class="btn btn--danger btn--sm">⚡ Escalate</button>
+                                    <button class="btn btn--ghost btn--sm">💬 Contact</button>
+                                </div>
+                            </div>
+
+                            <h2 style="margin-bottom: var(--space-4);">🎯 Next Milestone</h2>
+                            <div class="card">
+                                <h4 style="margin: 0 0 var(--space-2) 0;">Deploy Staging</h4>
+                                <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3);">
+                                    📅 15 Ottobre 2024 (domani)
+                                </p>
+                                <div class="progress-bar" style="margin-bottom: var(--space-3);">
+                                    <div class="progress-bar__fill" style="width: 85%;"></div>
+                                </div>
+                                <p style="font-size: var(--text-sm); color: var(--success-600);">
+                                    ✅ 85% completato • On track
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Timeline -->
+                <div id="tab-timeline" class="tab-content">
+                    <div style="text-align: center; padding: var(--space-12);">
+                        <h3 style="margin-bottom: var(--space-4);">📅 Timeline Completa</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-6);">
+                            Visualizza la timeline Gantt del progetto
+                        </p>
+                        <a href="timeline.html" class="btn btn--primary btn--lg">Apri Timeline View</a>
+                    </div>
+                </div>
+
+                <!-- Tab: Files -->
+                <div id="tab-files" class="tab-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h2>📁 Files & Documents</h2>
+                        <button class="btn btn--primary">📤 Upload File</button>
+                    </div>
+                    <div class="files-grid">
+                        <div class="file-card">
+                            <div class="file-icon">📄</div>
+                            <div class="file-name">Project_Brief.pdf</div>
+                            <div class="file-meta">2.4 MB • 2 giorni fa</div>
+                        </div>
+                        <div class="file-card">
+                            <div class="file-icon" style="background: var(--success-100);">🎨</div>
+                            <div class="file-name">Design_Mockups.fig</div>
+                            <div class="file-meta">15.8 MB • 1 settimana fa</div>
+                        </div>
+                        <div class="file-card">
+                            <div class="file-icon" style="background: var(--warning-100);">📊</div>
+                            <div class="file-name">Budget_Analysis.xlsx</div>
+                            <div class="file-meta">450 KB • 3 giorni fa</div>
+                        </div>
+                        <div class="file-card">
+                            <div class="file-icon" style="background: var(--info-100);">🖼️</div>
+                            <div class="file-name">Screenshots.zip</div>
+                            <div class="file-meta">8.2 MB • Oggi</div>
+                        </div>
+                        <div class="file-card">
+                            <div class="file-icon">📝</div>
+                            <div class="file-name">Technical_Specs.docx</div>
+                            <div class="file-meta">1.2 MB • 1 settimana fa</div>
+                        </div>
+                        <div class="file-card">
+                            <div class="file-icon" style="background: var(--danger-100);">📹</div>
+                            <div class="file-name">Demo_Video.mp4</div>
+                            <div class="file-meta">45 MB • 2 giorni fa</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Team -->
+                <div id="tab-team" class="tab-content">
+                    <h2 style="margin-bottom: var(--space-4);">👥 Team Members</h2>
+                    <div class="team-grid">
+                        <div class="team-member-card">
+                            <div class="member-avatar-large">SR</div>
+                            <div class="member-name">Sara Bianchi</div>
+                            <div class="member-role">Project Manager</div>
+                            <div class="member-workload">
+                                <div class="workload-bar">
+                                    <div class="workload-fill" style="width: 80%;"></div>
+                                </div>
+                                <span style="font-weight: var(--font-semibold);">80%</span>
+                            </div>
+                        </div>
+                        <div class="team-member-card">
+                            <div class="member-avatar-large" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">MR</div>
+                            <div class="member-name">Marco Rossi</div>
+                            <div class="member-role">Frontend Developer</div>
+                            <div class="member-workload">
+                                <div class="workload-bar">
+                                    <div class="workload-fill" style="width: 100%; background: var(--danger-500);"></div>
+                                </div>
+                                <span style="font-weight: var(--font-semibold); color: var(--danger-600);">100%</span>
+                            </div>
+                        </div>
+                        <div class="team-member-card">
+                            <div class="member-avatar-large" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">LC</div>
+                            <div class="member-name">Luca Verdi</div>
+                            <div class="member-role">Backend Developer</div>
+                            <div class="member-workload">
+                                <div class="workload-bar">
+                                    <div class="workload-fill" style="width: 90%;"></div>
+                                </div>
+                                <span style="font-weight: var(--font-semibold);">90%</span>
+                            </div>
+                        </div>
+                        <div class="team-member-card">
+                            <div class="member-avatar-large" style="background: linear-gradient(135deg, var(--info-500), var(--info-600));">AN</div>
+                            <div class="member-name">Anna Neri</div>
+                            <div class="member-role">UI/UX Designer</div>
+                            <div class="member-workload">
+                                <div class="workload-bar">
+                                    <div class="workload-fill" style="width: 60%; background: var(--success-500);"></div>
+                                </div>
+                                <span style="font-weight: var(--font-semibold);">60%</span>
+                            </div>
+                        </div>
+                        <div class="team-member-card">
+                            <div class="member-avatar-large" style="background: linear-gradient(135deg, var(--danger-500), var(--danger-600));">PG</div>
+                            <div class="member-name">Paolo Gialli</div>
+                            <div class="member-role">QA Tester</div>
+                            <div class="member-workload">
+                                <div class="workload-bar">
+                                    <div class="workload-fill" style="width: 40%; background: var(--success-500);"></div>
+                                </div>
+                                <span style="font-weight: var(--font-semibold);">40%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Budget -->
+                <div id="tab-budget" class="tab-content">
+                    <h2 style="margin-bottom: var(--space-4);">💰 Budget Breakdown</h2>
+                    <div class="budget-container">
+                        <div class="budget-chart">
+                            <h3 style="margin-bottom: var(--space-4);">Budget Overview</h3>
+                            <div style="text-align: center; padding: var(--space-8);">
+                                <div style="font-size: 4rem; margin-bottom: var(--space-4);">💰</div>
+                                <div style="font-size: var(--text-4xl); font-weight: var(--font-bold); color: var(--primary-600); margin-bottom: var(--space-2);">
+                                    €42,000
+                                </div>
+                                <div style="color: var(--text-secondary); margin-bottom: var(--space-4);">
+                                    di €45,000 budget totale
+                                </div>
+                                <div class="progress-bar" style="margin-bottom: var(--space-2);">
+                                    <div class="progress-bar__fill" style="width: 93%;"></div>
+                                </div>
+                                <div style="font-size: var(--text-sm); color: var(--success-600);">
+                                    93% utilizzato • €3,000 rimanenti
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: var(--space-4);">Dettagli Spese</h3>
+                            <div class="budget-items">
+                                <div class="budget-item">
+                                    <span class="budget-label">👨‍💻 Development</span>
+                                    <span class="budget-value">€28,000</span>
+                                </div>
+                                <div class="budget-item">
+                                    <span class="budget-label">🎨 Design</span>
+                                    <span class="budget-value">€8,000</span>
+                                </div>
+                                <div class="budget-item">
+                                    <span class="budget-label">🧪 QA & Testing</span>
+                                    <span class="budget-value">€3,500</span>
+                                </div>
+                                <div class="budget-item">
+                                    <span class="budget-label">☁️ Infrastructure</span>
+                                    <span class="budget-value">€1,500</span>
+                                </div>
+                                <div class="budget-item">
+                                    <span class="budget-label">📝 Project Management</span>
+                                    <span class="budget-value">€1,000</span>
+                                </div>
+                                <div class="budget-item" style="border: 2px solid var(--success-500);">
+                                    <span class="budget-label"><strong>💵 Disponibile</strong></span>
+                                    <span class="budget-value" style="color: var(--success-600);">€3,000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Activity -->
+                <div id="tab-activity" class="tab-content">
+                    <h2 style="margin-bottom: var(--space-4);">🔔 Recent Activity</h2>
+                    <div class="activity-feed">
+                        <div class="activity-item">
+                            <div class="activity-avatar">MR</div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <span class="activity-author">Marco Rossi</span>
+                                    <span class="activity-time">• 2 ore fa</span>
+                                </div>
+                                <div class="activity-text">
+                                    Ha completato il task <strong>"Login OAuth Implementation"</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">SR</div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <span class="activity-author">Sara Bianchi</span>
+                                    <span class="activity-time">• 4 ore fa</span>
+                                </div>
+                                <div class="activity-text">
+                                    Ha caricato 3 file: <strong>Budget_Update.xlsx, Meeting_Notes.pdf, Wireframes_v2.fig</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--warning-600));">LC</div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <span class="activity-author">Luca Verdi</span>
+                                    <span class="activity-time">• 1 giorno fa</span>
+                                </div>
+                                <div class="activity-text">
+                                    Ha commentato su <strong>"Payment API Integration"</strong>: "Ho completato l'integrazione con Stripe, ready for review"
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: linear-gradient(135deg, var(--info-500), var(--info-600));">AN</div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <span class="activity-author">Anna Neri</span>
+                                    <span class="activity-time">• 2 giorni fa</span>
+                                </div>
+                                <div class="activity-text">
+                                    Ha aggiornato il design del <strong>Checkout Flow</strong> basandosi sul feedback del cliente
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: linear-gradient(135deg, var(--danger-500), var(--danger-600));">PG</div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <span class="activity-author">Paolo Gialli</span>
+                                    <span class="activity-time">• 2 giorni fa</span>
+                                </div>
+                                <div class="activity-text">
+                                    Ha aperto 3 bug su <strong>"User Profile Page"</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="js/advanced.js"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.project-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active from all tabs
+                document.querySelectorAll('.project-tab').forEach(t => t.classList.remove('active'));
+                // Hide all content
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Activate clicked tab
+                this.classList.add('active');
+                const tabName = this.dataset.tab;
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+            });
+        });
+
+        // File card click
+        document.querySelectorAll('.file-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const filename = this.querySelector('.file-name').textContent;
+                if (window.ERPKaizen) {
+                    window.ERPKaizen.showToast(`Apertura ${filename}...`, 'info');
+                }
+            });
+        });
+
+        // Team member click
+        document.querySelectorAll('.team-member-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const name = this.querySelector('.member-name').textContent;
+                if (window.ERPKaizen) {
+                    window.ERPKaizen.showToast(`Profilo ${name} (da implementare)`, 'info');
+                }
+            });
+        });
+
+        console.log('📊 Project Detail loaded');
+    </script>
+</body>
+</html>
+

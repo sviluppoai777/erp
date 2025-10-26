@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Debug - ERP Kaizen</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            border-left: 4px solid;
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border-left-color: #28a745;
+        }
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-left-color: #dc3545;
+        }
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-left-color: #ffc107;
+        }
+        .info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border-left-color: #17a2b8;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { 
+            background: #6c757d; 
+            cursor: not-allowed; 
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .debug-output {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+        }
+        .test-section {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-card">
+        <h1>🔍 Firebase Debug Tool</h1>
+        <p>Strumento per diagnosticare problemi con Firebase Authentication</p>
+        
+        <!-- Connection Status -->
+        <div class="test-section">
+            <h3>📡 Stato Connessione Firebase</h3>
+            <div id="connectionStatus" class="status info">
+                ⏳ Controllo connessione...
+            </div>
+            <button onclick="checkConnection()">🔄 Ricontrolla Connessione</button>
+        </div>
+        
+        <!-- Authentication Debug -->
+        <div class="test-section">
+            <h3>🔐 Debug Authentication</h3>
+            <div class="grid">
+                <div>
+                    <label><strong>Email:</strong></label>
+                    <input type="email" id="debugEmail" placeholder="test@example.com" value="test@example.com">
+                </div>
+                <div>
+                    <label><strong>Password:</strong></label>
+                    <input type="password" id="debugPassword" placeholder="password123" value="password123">
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <button onclick="debugRegister()">🔍 Debug Registrazione</button>
+                <button onclick="debugLogin()">🔍 Debug Login</button>
+                <button onclick="debugLogout()">🔍 Debug Logout</button>
+                <button onclick="checkAuthState()">🔍 Stato Auth</button>
+            </div>
+        </div>
+        
+        <!-- Firestore Debug -->
+        <div class="test-section">
+            <h3>🗄️ Debug Firestore</h3>
+            <div class="grid">
+                <div>
+                    <label><strong>Nome Cliente:</strong></label>
+                    <input type="text" id="debugClientName" placeholder="Test Client" value="Test Client">
+                </div>
+                <div>
+                    <label><strong>Email Cliente:</strong></label>
+                    <input type="email" id="debugClientEmail" placeholder="test@client.com" value="test@client.com">
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <button onclick="debugCreateClient()">🔍 Debug Crea Cliente</button>
+                <button onclick="debugGetClients()">🔍 Debug Ottieni Clienti</button>
+            </div>
+        </div>
+        
+        <!-- Debug Output -->
+        <div class="test-section">
+            <h3>📊 Output Debug</h3>
+            <button onclick="clearDebug()">🗑️ Pulisci Output</button>
+            <button onclick="exportDebug()">📤 Esporta Log</button>
+            <div id="debugOutput" class="debug-output"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+        
+        // Debug connection
+        window.debugLog = function(message, type = 'info') {
+            const output = document.getElementById('debugOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            output.textContent += logEntry;
+            output.scrollTop = output.scrollHeight;
+            console.log(`[DEBUG] ${message}`);
+        };
+        
+        // Check initial connection
+        setTimeout(() => {
+            checkConnection();
+        }, 1000);
+    </script>
+    
+    <script>
+        // Firebase Auth Manager - Standalone version
+        class AuthManager {
+            constructor() {
+                this.currentUser = null;
+                this.authListeners = [];
+                this.init();
+            }
+
+            init() {
+                // Listen for auth state changes
+                if (window.firebase && window.firebase.auth) {
+                    import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js').then(({ onAuthStateChanged }) => {
+                        onAuthStateChanged(window.firebase.auth, (user) => {
+                            this.currentUser = user;
+                            this.notifyListeners(user);
+                            
+                            if (user) {
+                                console.log('✅ User logged in:', user.email);
+                                this.updateUIForLoggedInUser(user);
+                            } else {
+                                console.log('❌ User logged out');
+                                this.updateUIForLoggedOutUser();
+                            }
+                        });
+                    });
+                }
+            }
+
+            // Login with email and password
+            async login(email, password) {
+                try {
+                    const { signInWithEmailAndPassword } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
+                    const userCredential = await signInWithEmailAndPassword(window.firebase.auth, email, password);
+                    console.log('✅ Login successful:', userCredential.user.email);
+                    return { success: true, user: userCredential.user };
+                } catch (error) {
+                    console.error('❌ Login error:', error.message);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            // Register new user
+            async register(email, password, displayName) {
+                try {
+                    const { createUserWithEmailAndPassword, updateProfile } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
+                    const userCredential = await createUserWithEmailAndPassword(window.firebase.auth, email, password);
+                    
+                    // Update user profile
+                    await updateProfile(userCredential.user, {
+                        displayName: displayName
+                    });
+                    
+                    console.log('✅ Registration successful:', userCredential.user.email);
+                    return { success: true, user: userCredential.user };
+                } catch (error) {
+                    console.error('❌ Registration error:', error.message);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            // Logout
+            async logout() {
+                try {
+                    const { signOut } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
+                    await signOut(window.firebase.auth);
+                    console.log('✅ Logout successful');
+                    return { success: true };
+                } catch (error) {
+                    console.error('❌ Logout error:', error.message);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            // Get current user
+            getCurrentUser() {
+                return this.currentUser;
+            }
+
+            // Check if user is logged in
+            isLoggedIn() {
+                return this.currentUser !== null;
+            }
+
+            // Add auth state listener
+            addAuthListener(callback) {
+                this.authListeners.push(callback);
+            }
+
+            // Notify all listeners
+            notifyListeners(user) {
+                this.authListeners.forEach(callback => callback(user));
+            }
+
+            // Update UI for logged in user
+            updateUIForLoggedInUser(user) {
+                document.body.classList.add('user-authenticated');
+            }
+
+            // Update UI for logged out user
+            updateUIForLoggedOutUser() {
+                document.body.classList.remove('user-authenticated');
+            }
+        }
+
+        // Firebase Firestore Manager - Standalone version
+        class FirestoreManager {
+            constructor() {
+                this.db = null;
+            }
+
+            init() {
+                if (window.firebase && window.firebase.db) {
+                    this.db = window.firebase.db;
+                }
+            }
+
+            async createClient(clientData) {
+                try {
+                    if (!this.db) {
+                        this.init();
+                    }
+                    
+                    const { collection, addDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                    const docRef = await addDoc(collection(this.db, 'clients'), {
+                        ...clientData,
+                        createdAt: new Date(),
+                        updatedAt: new Date()
+                    });
+                    
+                    console.log('✅ Client created with ID:', docRef.id);
+                    return { success: true, id: docRef.id };
+                } catch (error) {
+                    console.error('❌ Error creating client:', error.message);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            async getClients() {
+                try {
+                    if (!this.db) {
+                        this.init();
+                    }
+                    
+                    const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                    const querySnapshot = await getDocs(collection(this.db, 'clients'));
+                    const clients = [];
+                    
+                    querySnapshot.forEach((doc) => {
+                        clients.push({
+                            id: doc.id,
+                            ...doc.data()
+                        });
+                    });
+                    
+                    console.log('✅ Clients retrieved:', clients.length);
+                    return { success: true, data: clients };
+                } catch (error) {
+                    console.error('❌ Error getting clients:', error.message);
+                    return { success: false, error: error.message };
+                }
+            }
+        }
+
+        // Initialize managers
+        window.AuthManager = new AuthManager();
+        window.FirestoreManager = new FirestoreManager();
+        
+        // Initialize Firestore when Firebase is ready
+        setTimeout(() => {
+            if (window.firebase && window.firebase.db) {
+                window.FirestoreManager.init();
+            }
+        }, 1000);
+    </script>
+    <script>
+        function checkConnection() {
+            const status = document.getElementById('connectionStatus');
+            
+            try {
+                if (window.firebase && window.firebase.app) {
+                    status.innerHTML = '<div class="status success">✅ Firebase connesso correttamente!</div>';
+                    debugLog('✅ Firebase connesso: ' + window.firebase.app.options.projectId);
+                    
+                    // Check individual services
+                    if (window.firebase.auth) {
+                        debugLog('✅ Auth service disponibile');
+                    } else {
+                        debugLog('❌ Auth service non disponibile', 'error');
+                    }
+                    
+                    if (window.firebase.db) {
+                        debugLog('✅ Firestore service disponibile');
+                    } else {
+                        debugLog('❌ Firestore service non disponibile', 'error');
+                    }
+                    
+                    if (window.firebase.storage) {
+                        debugLog('✅ Storage service disponibile');
+                    } else {
+                        debugLog('❌ Storage service non disponibile', 'error');
+                    }
+                    
+                } else {
+                    status.innerHTML = '<div class="status error">❌ Firebase non inizializzato!</div>';
+                    debugLog('❌ Firebase non inizializzato', 'error');
+                }
+            } catch (error) {
+                status.innerHTML = '<div class="status error">❌ Errore connessione: ' + error.message + '</div>';
+                debugLog('❌ Errore connessione: ' + error.message, 'error');
+            }
+        }
+        
+        async function debugRegister() {
+            const email = document.getElementById('debugEmail').value;
+            const password = document.getElementById('debugPassword').value;
+            
+            if (!email || !password) {
+                debugLog('❌ Email e password sono richiesti', 'error');
+                return;
+            }
+            
+            debugLog('🔄 Tentativo registrazione per: ' + email);
+            
+            try {
+                // Check if AuthManager is available
+                if (!window.AuthManager) {
+                    debugLog('❌ AuthManager non disponibile', 'error');
+                    return;
+                }
+                
+                debugLog('✅ AuthManager trovato, procedo con registrazione...');
+                
+                const result = await window.AuthManager.register(email, password, 'Debug User');
+                
+                if (result.success) {
+                    debugLog('✅ Registrazione riuscita!');
+                    debugLog('📧 Email: ' + result.user.email);
+                    debugLog('🆔 UID: ' + result.user.uid);
+                    debugLog('📅 Creato: ' + result.user.metadata.creationTime);
+                } else {
+                    debugLog('❌ Errore registrazione: ' + result.error, 'error');
+                    
+                    // Provide specific error guidance
+                    if (result.error.includes('operation-not-allowed')) {
+                        debugLog('💡 SOLUZIONE: Abilita Email/Password in Firebase Console > Authentication > Sign-in method', 'warning');
+                    } else if (result.error.includes('invalid-email')) {
+                        debugLog('💡 SOLUZIONE: Usa un formato email valido (es. test@example.com)', 'warning');
+                    } else if (result.error.includes('weak-password')) {
+                        debugLog('💡 SOLUZIONE: Usa una password di almeno 6 caratteri', 'warning');
+                    } else if (result.error.includes('email-already-in-use')) {
+                        debugLog('💡 SOLUZIONE: Email già registrata, prova il login invece', 'warning');
+                    }
+                }
+            } catch (error) {
+                debugLog('❌ Errore durante registrazione: ' + error.message, 'error');
+                debugLog('📊 Stack trace: ' + error.stack, 'error');
+            }
+        }
+        
+        async function debugLogin() {
+            const email = document.getElementById('debugEmail').value;
+            const password = document.getElementById('debugPassword').value;
+            
+            if (!email || !password) {
+                debugLog('❌ Email e password sono richiesti', 'error');
+                return;
+            }
+            
+            debugLog('🔄 Tentativo login per: ' + email);
+            
+            try {
+                const result = await window.AuthManager.login(email, password);
+                
+                if (result.success) {
+                    debugLog('✅ Login riuscito!');
+                    debugLog('📧 Email: ' + result.user.email);
+                    debugLog('🆔 UID: ' + result.user.uid);
+                    debugLog('🕒 Ultimo accesso: ' + result.user.metadata.lastSignInTime);
+                } else {
+                    debugLog('❌ Errore login: ' + result.error, 'error');
+                    
+                    if (result.error.includes('user-not-found')) {
+                        debugLog('💡 SOLUZIONE: Utente non trovato, prova la registrazione prima', 'warning');
+                    } else if (result.error.includes('wrong-password')) {
+                        debugLog('💡 SOLUZIONE: Password errata', 'warning');
+                    } else if (result.error.includes('invalid-email')) {
+                        debugLog('💡 SOLUZIONE: Formato email non valido', 'warning');
+                    }
+                }
+            } catch (error) {
+                debugLog('❌ Errore durante login: ' + error.message, 'error');
+            }
+        }
+        
+        async function debugLogout() {
+            debugLog('🔄 Tentativo logout...');
+            
+            try {
+                const result = await window.AuthManager.logout();
+                
+                if (result.success) {
+                    debugLog('✅ Logout riuscito!');
+                } else {
+                    debugLog('❌ Errore logout: ' + result.error, 'error');
+                }
+            } catch (error) {
+                debugLog('❌ Errore durante logout: ' + error.message, 'error');
+            }
+        }
+        
+        function checkAuthState() {
+            debugLog('🔍 Controllo stato autenticazione...');
+            
+            try {
+                const currentUser = window.AuthManager.getCurrentUser();
+                
+                if (currentUser) {
+                    debugLog('✅ Utente autenticato:');
+                    debugLog('📧 Email: ' + currentUser.email);
+                    debugLog('🆔 UID: ' + currentUser.uid);
+                    debugLog('📅 Creato: ' + currentUser.metadata.creationTime);
+                    debugLog('🕒 Ultimo accesso: ' + currentUser.metadata.lastSignInTime);
+                } else {
+                    debugLog('ℹ️ Nessun utente autenticato');
+                }
+            } catch (error) {
+                debugLog('❌ Errore controllo stato auth: ' + error.message, 'error');
+            }
+        }
+        
+        async function debugCreateClient() {
+            const name = document.getElementById('debugClientName').value;
+            const email = document.getElementById('debugClientEmail').value;
+            
+            if (!name || !email) {
+                debugLog('❌ Nome e email cliente sono richiesti', 'error');
+                return;
+            }
+            
+            debugLog('🔄 Tentativo creazione cliente: ' + name);
+            
+            try {
+                if (!window.FirestoreManager) {
+                    debugLog('❌ FirestoreManager non disponibile', 'error');
+                    return;
+                }
+                
+                const clientData = {
+                    name: name,
+                    email: email,
+                    sector: 'test',
+                    status: 'active'
+                };
+                
+                const result = await window.FirestoreManager.createClient(clientData);
+                
+                if (result.success) {
+                    debugLog('✅ Cliente creato con successo!');
+                    debugLog('🆔 ID Cliente: ' + result.id);
+                } else {
+                    debugLog('❌ Errore creazione cliente: ' + result.error, 'error');
+                    
+                    if (result.error.includes('permission-denied')) {
+                        debugLog('💡 SOLUZIONE: Verifica le regole Firestore o autenticati prima', 'warning');
+                    }
+                }
+            } catch (error) {
+                debugLog('❌ Errore durante creazione cliente: ' + error.message, 'error');
+            }
+        }
+        
+        async function debugGetClients() {
+            debugLog('🔄 Tentativo recupero clienti...');
+            
+            try {
+                const result = await window.FirestoreManager.getClients();
+                
+                if (result.success) {
+                    debugLog('✅ Clienti recuperati: ' + result.data.length + ' trovati');
+                    result.data.forEach((client, index) => {
+                        debugLog(`  ${index + 1}. ${client.name} (${client.status})`);
+                    });
+                } else {
+                    debugLog('❌ Errore recupero clienti: ' + result.error, 'error');
+                }
+            } catch (error) {
+                debugLog('❌ Errore durante recupero clienti: ' + error.message, 'error');
+            }
+        }
+        
+        function clearDebug() {
+            document.getElementById('debugOutput').textContent = '';
+            debugLog('🗑️ Output pulito');
+        }
+        
+        function exportDebug() {
+            const output = document.getElementById('debugOutput').textContent;
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'firebase-debug-log.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            debugLog('📤 Log esportato');
+        }
+        
+        // Auto-check on load
+        document.addEventListener('DOMContentLoaded', () => {
+            debugLog('🚀 Firebase Debug Tool avviato');
+            debugLog('📊 Progetto: artboundless-2b45c');
+            debugLog('🔗 Pronto per debug!');
+        });
+    </script>
+</body>
+</html>

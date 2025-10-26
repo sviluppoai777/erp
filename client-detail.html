@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dettaglio Cliente - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/advanced.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .client-detail-container {
+            padding: var(--space-6);
+            max-width: 1400px;
+        }
+
+        /* Back Link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-4);
+            transition: color var(--transition-fast);
+        }
+
+        .back-link:hover {
+            color: var(--primary-600);
+        }
+
+        /* Client Header */
+        .client-detail-header {
+            background: linear-gradient(135deg, var(--primary-500), var(--info-500));
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            color: white;
+            margin-bottom: var(--space-6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .client-detail-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .client-header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: start;
+            gap: var(--space-6);
+        }
+
+        .client-logo-large {
+            width: 96px;
+            height: 96px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            flex-shrink: 0;
+        }
+
+        .client-header-info {
+            flex: 1;
+        }
+
+        .client-header-info h1 {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .client-meta {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+            margin-bottom: var(--space-4);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: var(--space-6);
+            margin-top: var(--space-4);
+        }
+
+        .header-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-stat__value {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+        }
+
+        .header-stat__label {
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .btn--white {
+            background: white;
+            color: var(--primary-600);
+        }
+
+        .btn--white:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Tabs */
+        .client-tabs {
+            display: flex;
+            gap: var(--space-2);
+            border-bottom: 2px solid var(--border-primary);
+            margin-bottom: var(--space-6);
+            overflow-x: auto;
+        }
+
+        .client-tab {
+            padding: var(--space-3) var(--space-4);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            margin-bottom: -2px;
+        }
+
+        .client-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .client-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-500);
+            font-weight: var(--font-semibold);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Two Column Layout */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-6);
+        }
+
+        .info-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+        }
+
+        .info-card h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            margin: 0 0 var(--space-4) 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .info-value {
+            font-weight: var(--font-semibold);
+            text-align: right;
+        }
+
+        /* Project Mini Cards */
+        .project-mini-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            margin-bottom: var(--space-3);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .project-mini-card:hover {
+            background: var(--bg-primary);
+            border-color: var(--primary-500);
+        }
+
+        .project-mini-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .project-mini-title {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .project-mini-meta {
+            display: flex;
+            gap: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        /* Communications Timeline */
+        .timeline {
+            position: relative;
+            padding-left: var(--space-6);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--space-6);
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -24px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-primary);
+            border: 2px solid var(--primary-500);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .timeline-content {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--space-2);
+        }
+
+        .timeline-title {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .timeline-date {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        .timeline-text {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        /* Files Grid */
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .file-card {
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-card:hover {
+            border-color: var(--primary-500);
+            box-shadow: var(--shadow-md);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-100);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-3);
+        }
+
+        @media (max-width: 768px) {
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .client-header-content {
+                flex-direction: column;
+            }
+
+            .header-stats {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar (same as other pages) -->
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">Dashboard</a>
+            <a href="clients.html" class="btn btn--ghost btn--sm">← Clienti</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content content--full">
+            <div class="client-detail-container">
+                <!-- Back Link -->
+                <a href="clients.html" class="back-link">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    Torna a Clienti
+                </a>
+
+                <!-- Client Header -->
+                <div class="client-detail-header">
+                    <div class="client-header-content">
+                        <div class="client-logo-large" id="clientLogo">AB</div>
+                        <div class="client-header-info">
+                            <h1 id="clientName">ABC Fashion</h1>
+                            <p class="client-meta">
+                                Cliente dal: <strong id="clientSince">Gen 2024</strong> • 
+                                ID: <strong id="clientId">#CL001</strong> •
+                                <strong id="clientSector">E-commerce / Moda</strong>
+                            </p>
+                            <div class="header-stats">
+                                <div class="header-stat">
+                                    <span class="header-stat__value" id="statsProjects">3</span>
+                                    <span class="header-stat__label">Progetti</span>
+                                </div>
+                                <div class="header-stat">
+                                    <span class="header-stat__value" id="statsValue">€78k</span>
+                                    <span class="header-stat__label">Valore Totale</span>
+                                </div>
+                                <div class="header-stat">
+                                    <span class="header-stat__value" id="statsSatisfaction">⭐ 4.8</span>
+                                    <span class="header-stat__label">Soddisfazione</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn--white">✏️ Modifica</button>
+                            <button class="btn btn--white">⋮</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="client-tabs">
+                    <button class="client-tab active" data-tab="overview">📊 Overview</button>
+                    <button class="client-tab" data-tab="projects">📁 Progetti <span style="opacity:0.7">(3)</span></button>
+                    <button class="client-tab" data-tab="invoices">💰 Fatture <span style="opacity:0.7">(8)</span></button>
+                    <button class="client-tab" data-tab="communications">💬 Comunicazioni <span style="opacity:0.7">(24)</span></button>
+                    <button class="client-tab" data-tab="files">📎 Files <span style="opacity:0.7">(12)</span></button>
+                </div>
+
+                <!-- Tab: Overview -->
+                <div class="tab-content active" id="tab-overview">
+                    <div class="two-col-grid">
+                        <div class="info-card">
+                            <h3>📇 Informazioni Cliente</h3>
+                            <div class="info-row">
+                                <span class="info-label">Ragione Sociale</span>
+                                <span class="info-value">ABC Fashion S.r.l.</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Settore</span>
+                                <span class="info-value">E-commerce / Moda</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Contatto Principale</span>
+                                <span class="info-value">Marco Bini (CEO)</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Email</span>
+                                <span class="info-value"><a href="mailto:marco@abcfashion.it">marco@abcfashion.it</a></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Telefono</span>
+                                <span class="info-value"><a href="tel:+393331234567">+39 333 1234567</a></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Indirizzo</span>
+                                <span class="info-value">Via Roma 123<br>20100 Milano (MI)</span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>📊 Statistiche</h3>
+                            <div class="info-row">
+                                <span class="info-label">Progetti Totali</span>
+                                <span class="info-value">3</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">├─ Attivi</span>
+                                <span class="info-value">2</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">├─ Completati</span>
+                                <span class="info-value">1</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">└─ In pausa</span>
+                                <span class="info-value">0</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Valore Totale</span>
+                                <span class="info-value">€78,000</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Fatturato</span>
+                                <span class="info-value" style="color: var(--success-600);">€65,000 (83%)</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Margine Medio</span>
+                                <span class="info-value">42%</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Soddisfazione</span>
+                                <span class="info-value">⭐⭐⭐⭐⭐ (4.8/5)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card" style="margin-top: var(--space-6);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <h3 style="margin: 0;">📊 Progetti Attivi (2)</h3>
+                            <a href="#" class="btn btn--sm btn--ghost">Vedi tutti →</a>
+                        </div>
+                        
+                        <div class="project-mini-card" onclick="window.location.href='project-detail.html?id=1'">
+                            <div class="project-mini-header">
+                                <span class="project-mini-title">E-commerce Moda XYZ</span>
+                                <span class="status-badge status-badge--green">80%</span>
+                            </div>
+                            <div class="progress-bar" style="margin-bottom: var(--space-3);">
+                                <div class="progress-bar__fill" style="width: 80%"></div>
+                            </div>
+                            <div class="project-mini-meta">
+                                <span>💰 €45,000</span>
+                                <span>👨‍💼 PM: Sara</span>
+                                <span>📅 Scadenza: 28 Feb</span>
+                            </div>
+                        </div>
+
+                        <div class="project-mini-card" onclick="window.location.href='project-detail.html?id=2'">
+                            <div class="project-mini-header">
+                                <span class="project-mini-title">App Mobile Shop</span>
+                                <span class="status-badge status-badge--yellow">60%</span>
+                            </div>
+                            <div class="progress-bar" style="margin-bottom: var(--space-3);">
+                                <div class="progress-bar__fill progress-bar__fill--warning" style="width: 60%"></div>
+                            </div>
+                            <div class="project-mini-meta">
+                                <span>💰 €20,000</span>
+                                <span>👨‍💼 PM: Marco</span>
+                                <span>📅 Scadenza: 15 Mar</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card" style="margin-top: var(--space-6);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                            <h3 style="margin: 0;">💬 Comunicazioni Recenti</h3>
+                            <button class="btn btn--sm btn--primary">+ Nuova Comunicazione</button>
+                        </div>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-icon">📧</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Email - "Approvazione Design Homepage"</div>
+                                            <div class="timeline-text">Sara → Marco Bini</div>
+                                        </div>
+                                        <div class="timeline-date">12 Gen 2025 10:30</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-icon">📞</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Call - "Kick-off E-commerce Project"</div>
+                                            <div class="timeline-text">Durata: 1h 30min</div>
+                                        </div>
+                                        <div class="timeline-date">10 Gen 2025 15:00</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-icon">💬</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Meeting - "Presentazione Proposta Commerciale"</div>
+                                            <div class="timeline-text">Partecipanti: Sara, Marco B., Luca</div>
+                                        </div>
+                                        <div class="timeline-date">8 Gen 2025 11:00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--ghost" style="width: 100%; margin-top: var(--space-4);">Vedi tutte le comunicazioni →</button>
+                    </div>
+                </div>
+
+                <!-- Tab: Projects -->
+                <div class="tab-content" id="tab-projects">
+                    <div class="info-card">
+                        <h3>Tutti i Progetti del Cliente (3)</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">Lista completa dei progetti associati a questo cliente</p>
+                        
+                        <div class="project-mini-card">
+                            <div class="project-mini-header">
+                                <span class="project-mini-title">🚀 E-commerce Moda XYZ</span>
+                                <span class="status-badge status-badge--green">In Corso - 80%</span>
+                            </div>
+                            <div class="progress-bar" style="margin: var(--space-3) 0;">
+                                <div class="progress-bar__fill" style="width: 80%"></div>
+                            </div>
+                            <div class="project-mini-meta">
+                                <span>💰 €45,000</span>
+                                <span>👨‍💼 Sara Bianchi</span>
+                                <span>📅 Set 2024 - Dic 2024</span>
+                                <span>🚦 Green</span>
+                            </div>
+                        </div>
+
+                        <div class="project-mini-card">
+                            <div class="project-mini-header">
+                                <span class="project-mini-title">📱 App Mobile Shop</span>
+                                <span class="status-badge status-badge--yellow">In Corso - 60%</span>
+                            </div>
+                            <div class="progress-bar" style="margin: var(--space-3) 0;">
+                                <div class="progress-bar__fill progress-bar__fill--warning" style="width: 60%"></div>
+                            </div>
+                            <div class="project-mini-meta">
+                                <span>💰 €20,000</span>
+                                <span>👨‍💼 Marco Rossi</span>
+                                <span>📅 Ago 2024 - Nov 2024</span>
+                                <span>🚦 Yellow</span>
+                            </div>
+                        </div>
+
+                        <div class="project-mini-card">
+                            <div class="project-mini-header">
+                                <span class="project-mini-title">✅ Brand Refresh 2024</span>
+                                <span class="status-badge status-badge--green">Completato - 100%</span>
+                            </div>
+                            <div class="progress-bar" style="margin: var(--space-3) 0;">
+                                <div class="progress-bar__fill" style="width: 100%"></div>
+                            </div>
+                            <div class="project-mini-meta">
+                                <span>💰 €13,000</span>
+                                <span>👨‍💼 Anna Neri</span>
+                                <span>📅 Gen 2024 - Apr 2024</span>
+                                <span>✅ Completato</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Invoices -->
+                <div class="tab-content" id="tab-invoices">
+                    <div class="info-card">
+                        <h3>💰 Fatture e Pagamenti</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">Storico fatturazione cliente</p>
+                        
+                        <div style="background: var(--success-50); padding: var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: var(--text-sm); color: var(--success-700); margin-bottom: var(--space-1);">Totale Fatturato</div>
+                                    <div style="font-size: var(--text-3xl); font-weight: var(--font-bold); color: var(--success-700);">€65,000</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: var(--text-sm); color: var(--success-700); margin-bottom: var(--space-1);">Tasso Incasso</div>
+                                    <div style="font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--success-700);">83%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="color: var(--text-secondary); text-align: center; padding: var(--space-8);">
+                            <div style="font-size: 3rem; margin-bottom: var(--space-3);">🧾</div>
+                            <p>Sistema fatturazione in sviluppo</p>
+                            <button class="btn btn--primary" style="margin-top: var(--space-4);">+ Crea Fattura</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Communications -->
+                <div class="tab-content" id="tab-communications">
+                    <div class="info-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+                            <h3 style="margin: 0;">💬 Storico Comunicazioni (24)</h3>
+                            <button class="btn btn--primary">+ Nuova Comunicazione</button>
+                        </div>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-icon">📧</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Email - "Approvazione Design Homepage"</div>
+                                            <div class="timeline-text">Sara Bianchi → Marco Bini<br>
+                                            "Il cliente ha approvato il design definitivo della homepage. Possiamo procedere con lo sviluppo."</div>
+                                        </div>
+                                        <div class="timeline-date">12 Gen 2025 10:30</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-icon">📞</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Call - "Kick-off E-commerce Project"</div>
+                                            <div class="timeline-text">Partecipanti: Sara, Marco B., Team Dev<br>
+                                            Durata: 1h 30min<br>
+                                            "Discussione roadmap progetto, tempistiche, requisiti tecnici."</div>
+                                        </div>
+                                        <div class="timeline-date">10 Gen 2025 15:00</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-icon">💬</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Meeting - "Presentazione Proposta Commerciale"</div>
+                                            <div class="timeline-text">Partecipanti: Sara, Marco B., Luca<br>
+                                            "Presentazione proposta e-commerce platform. Cliente interessato, richiede quote dettagliate."</div>
+                                        </div>
+                                        <div class="timeline-date">8 Gen 2025 11:00</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-icon">📧</div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <div>
+                                            <div class="timeline-title">Email - "Richiesta Preventivo"</div>
+                                            <div class="timeline-text">Marco Bini → Info@<br>
+                                            "Richiesta preventivo per sviluppo piattaforma e-commerce B2C."</div>
+                                        </div>
+                                        <div class="timeline-date">5 Gen 2025 09:15</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Files -->
+                <div class="tab-content" id="tab-files">
+                    <div class="info-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+                            <h3 style="margin: 0;">📎 Files e Documenti (12)</h3>
+                            <button class="btn btn--primary">📤 Upload File</button>
+                        </div>
+
+                        <div class="files-grid">
+                            <div class="file-card">
+                                <div class="file-icon">📄</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">Contratto.pdf</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">2.4 MB • 15 Gen</div>
+                            </div>
+
+                            <div class="file-card">
+                                <div class="file-icon" style="background: var(--success-100);">🎨</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">Logo_ABC.ai</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">8.2 MB • 10 Gen</div>
+                            </div>
+
+                            <div class="file-card">
+                                <div class="file-icon" style="background: var(--warning-100);">📊</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">Budget_2024.xlsx</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">450 KB • 8 Gen</div>
+                            </div>
+
+                            <div class="file-card">
+                                <div class="file-icon" style="background: var(--info-100);">📝</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">Brief_Progetto.docx</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">1.2 MB • 5 Gen</div>
+                            </div>
+
+                            <div class="file-card">
+                                <div class="file-icon" style="background: var(--danger-100);">🖼️</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">Mockups.zip</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">15.8 MB • 3 Gen</div>
+                            </div>
+
+                            <div class="file-card">
+                                <div class="file-icon">📄</div>
+                                <div class="file-name" style="font-weight: var(--font-semibold); margin-bottom: var(--space-1);">NDA_Signed.pdf</div>
+                                <div class="file-meta" style="font-size: var(--text-xs); color: var(--text-tertiary);">380 KB • 1 Gen</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="js/clients-data.js"></script>
+    <script>
+        let currentClientId = null;
+        
+        // Load clients from localStorage
+        function loadClients() {
+            const stored = localStorage.getItem('erpKaizenClients');
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    clientsData.length = 0;
+                    clientsData.push(...parsed);
+                } catch (e) {
+                    console.error('Error loading clients:', e);
+                }
+            }
+        }
+
+        // Save clients to localStorage
+        function saveClients() {
+            try {
+                localStorage.setItem('erpKaizenClients', JSON.stringify(clientsData));
+            } catch (e) {
+                console.error('Error saving clients:', e);
+                showToast('Errore nel salvataggio dei dati', 'danger');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                background: ${type === 'danger' ? '#EF4444' : type === 'success' ? '#10B981' : '#3B82F6'};
+                color: white;
+                padding: 16px 24px;
+                border-radius: 8px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                z-index: 99999;
+                animation: slideIn 0.3s ease;
+                font-weight: 500;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize page
+        loadClients();
+        
+        // Get client ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        currentClientId = parseInt(urlParams.get('id')) || 1;
+        
+        // Load client data
+        const client = getClientById(currentClientId);
+        
+        if (!client) {
+            showToast('Cliente non trovato', 'danger');
+            setTimeout(() => window.location.href = 'clients.html', 2000);
+        } else {
+            // Update header
+            document.getElementById('clientName').textContent = client.name;
+            document.getElementById('clientLogo').textContent = getClientInitials(client.name);
+            document.getElementById('clientSince').textContent = new Date(client.since).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
+            document.getElementById('clientId').textContent = `#CL${String(client.id).padStart(3, '0')}`;
+            document.getElementById('clientSector').textContent = client.sector;
+            document.getElementById('statsProjects').textContent = client.stats.projectsTotal;
+            document.getElementById('statsValue').textContent = formatCurrency(client.stats.totalValue);
+            document.getElementById('statsSatisfaction').textContent = `⭐ ${client.stats.satisfaction}`;
+            
+            // Update page title
+            document.title = `${client.name} - ERP Kaizen`;
+        }
+
+        // Tab switching
+        document.querySelectorAll('.client-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active from all tabs and contents
+                document.querySelectorAll('.client-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Activate clicked tab
+                this.classList.add('active');
+                const tabName = this.dataset.tab;
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+            });
+        });
+
+        // Header actions
+        const editBtn = document.querySelector('.header-actions .btn:first-child');
+        const menuBtn = document.querySelector('.header-actions .btn:last-child');
+
+        if (editBtn) {
+            editBtn.addEventListener('click', () => {
+                // Redirect to clients page with edit modal
+                window.location.href = `clients.html?edit=${currentClientId}`;
+            });
+        }
+
+        if (menuBtn) {
+            menuBtn.addEventListener('click', (e) => {
+                const menu = document.createElement('div');
+                menu.style.cssText = `
+                    position: fixed;
+                    top: ${e.clientY}px;
+                    left: ${e.clientX}px;
+                    background: white;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 8px;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                    z-index: 9999;
+                    min-width: 200px;
+                    overflow: hidden;
+                `;
+                
+                menu.innerHTML = `
+                    <button style="width: 100%; padding: 12px 16px; border: none; background: white; text-align: left; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='white'" onclick="archiveClient()">
+                        📦 ${client.status === 'active' ? 'Archivia' : 'Ripristina'}
+                    </button>
+                    <button style="width: 100%; padding: 12px 16px; border: none; background: white; text-align: left; cursor: pointer; transition: background 0.2s; color: #EF4444;" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='white'" onclick="deleteClient()">
+                        🗑️ Elimina Cliente
+                    </button>
+                `;
+                
+                document.body.appendChild(menu);
+                
+                const closeMenu = (event) => {
+                    if (!menu.contains(event.target)) {
+                        menu.remove();
+                        document.removeEventListener('click', closeMenu);
+                    }
+                };
+                
+                setTimeout(() => {
+                    document.addEventListener('click', closeMenu);
+                }, 100);
+            });
+        }
+
+        // Client actions
+        function archiveClient() {
+            const client = getClientById(currentClientId);
+            if (!client) return;
+            
+            const action = client.status === 'active' ? 'archiviare' : 'ripristinare';
+            if (confirm(`Vuoi ${action} questo cliente?`)) {
+                client.status = client.status === 'active' ? 'archived' : 'active';
+                saveClients();
+                showToast(`Cliente ${client.status === 'archived' ? 'archiviato' : 'ripristinato'}`, 'success');
+                setTimeout(() => window.location.href = 'clients.html', 1500);
+            }
+        }
+
+        function deleteClient() {
+            const client = getClientById(currentClientId);
+            if (!client) return;
+            
+            if (confirm(`Eliminare definitivamente "${client.name}"?\n\nQuesta azione non può essere annullata.`)) {
+                const index = clientsData.findIndex(c => c.id === currentClientId);
+                if (index !== -1) {
+                    clientsData.splice(index, 1);
+                    saveClients();
+                    showToast('Cliente eliminato', 'success');
+                    setTimeout(() => window.location.href = 'clients.html', 1500);
+                }
+            }
+        }
+
+        console.log('👤 Client detail page loaded - Ready for use!');
+    </script>
+</body>
+</html>
+
+

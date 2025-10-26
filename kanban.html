@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/icons.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/kanban.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Bar (same as index.html) -->
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+        </div>
+        <div class="top-bar__right">
+            <a href="index.html" class="btn btn--ghost btn--sm">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content content--full">
+            <!-- Kanban Header -->
+            <div class="kanban-header">
+                <div class="kanban-header__left">
+                    <h1>🎯 Kanban Board</h1>
+                    <p class="project-name">E-commerce Moda XYZ</p>
+                </div>
+                <div class="kanban-header__actions">
+                    <button class="btn btn--primary">
+                        <span class="icon icon-sm icon-add"></span>
+                        Quick Add Task
+                    </button>
+                    <button class="btn btn--secondary">
+                        <span class="icon icon-sm icon-team"></span>
+                        Group by: RAM Role
+                    </button>
+                    <button class="btn btn--secondary">
+                        <span class="icon icon-sm icon-filter"></span>
+                        Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kanban Board -->
+            <div class="kanban-board">
+                <!-- Column: TODO -->
+                <div class="kanban-column">
+                    <div class="kanban-column__header">
+                        <h3>📋 TODO</h3>
+                        <span class="column-count">12</span>
+                    </div>
+                    <div class="kanban-column__body">
+                        <div class="kanban-card">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--backend">🏷️ Backend</span>
+                                <button class="card-menu-btn">⋮</button>
+                            </div>
+                            <h4 class="kanban-card__title">Payment API Integration</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r" title="Responsible: Luca">R: Luca</span>
+                                    <span class="ram-badge ram-badge--a" title="Accountable: Sara">A: Sara</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>📅 16 Ott</span>
+                                    <span>⏱️ 6h</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kanban-card">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--frontend">🎨 Design</span>
+                                <button class="card-menu-btn">⋮</button>
+                            </div>
+                            <h4 class="kanban-card__title">Checkout UI Redesign</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Anna</span>
+                                    <span class="ram-badge ram-badge--a">A: Sara</span>
+                                    <span class="ram-badge ram-badge--c">C: Marco</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>📅 17 Ott</span>
+                                    <span>⏱️ 8h</span>
+                                </div>
+                            </div>
+                            <div class="kanban-card__footer">
+                                <span class="priority-badge priority--medium">📊 Medium</span>
+                            </div>
+                        </div>
+
+                        <div class="kanban-card">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--qa">🧪 QA</span>
+                            </div>
+                            <h4 class="kanban-card__title">Test Suite Setup</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Paolo</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>📅 18 Ott</span>
+                                    <span>⏱️ 4h</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column: IN PROGRESS -->
+                <div class="kanban-column kanban-column--wip">
+                    <div class="kanban-column__header">
+                        <h3>🔄 IN PROGRESS</h3>
+                        <span class="column-count">8</span>
+                        <span class="wip-limit">WIP: 8/10</span>
+                    </div>
+                    <div class="kanban-column__body">
+                        <div class="kanban-card kanban-card--urgent">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--frontend">⚛️ Frontend</span>
+                                <button class="card-menu-btn">⋮</button>
+                            </div>
+                            <div class="priority-badge priority--high">🔥 HIGH</div>
+                            <h4 class="kanban-card__title">Login OAuth Implementation</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Marco</span>
+                                    <span class="ram-badge ram-badge--a">A: Sara</span>
+                                </div>
+                                <div class="card-info">
+                                    <span class="timer-active">▶️ 2h 15m</span>
+                                </div>
+                            </div>
+                            <div class="kanban-card__footer">
+                                <span class="blocking-badge">🔴 Blocking 3 tasks</span>
+                            </div>
+                        </div>
+
+                        <div class="kanban-card">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--backend">🏷️ Backend</span>
+                            </div>
+                            <h4 class="kanban-card__title">User Profile API</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Luca</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>⏱️ 45m</span>
+                                    <span>💬 2</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-bar__fill" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column: REVIEW -->
+                <div class="kanban-column">
+                    <div class="kanban-column__header">
+                        <h3>👀 REVIEW</h3>
+                        <span class="column-count">5</span>
+                    </div>
+                    <div class="kanban-column__body">
+                        <div class="kanban-card kanban-card--review">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--backend">🏷️ Backend</span>
+                            </div>
+                            <h4 class="kanban-card__title">Payment Module Code Review</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Marco</span>
+                                    <span class="ram-badge ram-badge--a">A: Luca</span>
+                                </div>
+                                <div class="card-info">
+                                    <span class="waiting-time">⏱️ 6h waiting</span>
+                                </div>
+                            </div>
+                            <div class="kanban-card__actions">
+                                <button class="btn btn--success btn--xs">
+                                    <span class="icon icon-xs icon-confirm"></span>
+                                    Approve
+                                </button>
+                                <button class="btn btn--danger btn--xs">
+                                    <span class="icon icon-xs icon-cancel"></span>
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="kanban-card">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--frontend">🎨 Design</span>
+                            </div>
+                            <h4 class="kanban-card__title">Homepage Design Review</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Anna</span>
+                                    <span class="ram-badge ram-badge--a">A: Sara</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>⏱️ 2h</span>
+                                    <span>💬 5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column: DONE -->
+                <div class="kanban-column">
+                    <div class="kanban-column__header">
+                        <h3>✅ DONE</h3>
+                        <span class="column-count">45</span>
+                    </div>
+                    <div class="kanban-column__body">
+                        <div class="kanban-card kanban-card--done">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--frontend">⚛️ Frontend</span>
+                            </div>
+                            <h4 class="kanban-card__title">Navigation Component</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Marco</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>✅ Oggi 14:30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kanban-card kanban-card--done">
+                            <div class="kanban-card__header">
+                                <span class="kanban-card__tag tag--backend">🏷️ Backend</span>
+                            </div>
+                            <h4 class="kanban-card__title">Database Schema</h4>
+                            <div class="kanban-card__meta">
+                                <div class="ram-roles">
+                                    <span class="ram-badge ram-badge--r">R: Luca</span>
+                                </div>
+                                <div class="card-info">
+                                    <span>✅ Oggi 11:45</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanban Footer with Stats -->
+            <div class="kanban-footer">
+                <div class="kanban-stats">
+                    <div class="stat">
+                        <span class="stat__value">70</span>
+                        <span class="stat__label">Total Tasks</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat__value">64%</span>
+                        <span class="stat__label">Completion Rate</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat__value">2.3d</span>
+                        <span class="stat__label">Avg Lead Time</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat__value">8/10</span>
+                        <span class="stat__label">WIP Usage</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+    </script>
+    
+    <script src="js/firebase-integration.js"></script>
+    <script src="script.js"></script>
+    <script src="js/advanced.js"></script>
+    <script>
+        // Make Kanban cards draggable
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize drag & drop
+            if (window.ERPKaizen && window.ERPKaizen.DragDropManager) {
+                const dragDrop = new window.ERPKaizen.DragDropManager();
+                console.log('✅ Drag & Drop initialized');
+            }
+
+            // Add filter functionality
+            const filterButtons = document.querySelectorAll('[data-filter]');
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    console.log('Filter clicked:', btn.dataset.filter);
+                    window.ERPKaizen.showToast(`Filtro applicato: ${btn.textContent}`, 'info');
+                });
+            });
+
+            // Quick add task
+            document.querySelector('.kanban-header__actions .btn--primary').addEventListener('click', () => {
+                const taskName = prompt('Nome del task:');
+                if (taskName) {
+                    window.ERPKaizen.showToast(`Task "${taskName}" aggiunto!`, 'success');
+                }
+            });
+
+            // Add animations to cards on load
+            const cards = document.querySelectorAll('.kanban-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.3s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+</body>
+</html>
+
+

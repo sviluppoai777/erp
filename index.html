@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ERP Kaizen</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/icons.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .dashboard-container {
+            padding: var(--space-6);
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            margin-bottom: var(--space-8);
+        }
+
+        .dashboard-title {
+            font-size: var(--text-4xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .dashboard-subtitle {
+            font-size: var(--text-lg);
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .stat-card__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-card__icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+        }
+
+        .stat-card__icon--primary {
+            background: var(--primary-100);
+            color: var(--primary-600);
+        }
+
+        .stat-card__icon--success {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .stat-card__icon--warning {
+            background: var(--warning-100);
+            color: var(--warning-600);
+        }
+
+        .stat-card__icon--info {
+            background: var(--info-100);
+            color: var(--info-600);
+        }
+
+        .stat-card__value {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .stat-card__label {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .stat-card__change {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            margin-top: var(--space-2);
+        }
+
+        .stat-card__change--positive {
+            color: var(--success-600);
+        }
+
+        .stat-card__change--negative {
+            color: var(--danger-600);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        /* Priority Tasks */
+        .priority-tasks {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+
+        .section-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .task-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            transition: all var(--transition-base);
+        }
+
+        .task-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-500);
+        }
+
+        .task-card__header {
+            display: flex;
+            align-items: start;
+            gap: var(--space-3);
+            margin-bottom: var(--space-3);
+        }
+
+        .task-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            font-weight: var(--font-bold);
+            flex-shrink: 0;
+        }
+
+        .task-badge--r {
+            background: var(--primary-100);
+            color: var(--primary-700);
+        }
+
+        .task-badge--a {
+            background: var(--danger-100);
+            color: var(--danger-700);
+        }
+
+        .task-card__content {
+            flex: 1;
+        }
+
+        .task-card__title {
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-1) 0;
+        }
+
+        .task-card__meta {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .task-card__actions {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+        }
+
+        /* Project Cards */
+        .project-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .project-card__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+
+        .project-card__title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .project-card__status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .status-indicator--green {
+            background: var(--success-500);
+        }
+
+        .status-indicator--yellow {
+            background: var(--warning-500);
+        }
+
+        .status-indicator--red {
+            background: var(--danger-500);
+        }
+
+        .project-card__progress {
+            margin-bottom: var(--space-4);
+        }
+
+        .progress-bar {
+            position: relative;
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-bar__fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow);
+        }
+
+        .project-card__meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        /* Team Velocity Widget */
+        .team-velocity {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .velocity-chart {
+            height: 120px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: end;
+            padding: var(--space-4);
+            gap: var(--space-2);
+        }
+
+        .velocity-bar {
+            background: var(--primary-500);
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            flex: 1;
+            min-height: 20px;
+        }
+
+        .velocity-bar--current {
+            background: var(--success-500);
+        }
+
+        /* Waste Detection Widget */
+        .waste-detection {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+        }
+
+        .waste-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-3);
+        }
+
+        .waste-item__icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-lg);
+        }
+
+        .waste-item__icon--warning {
+            background: var(--warning-100);
+            color: var(--warning-600);
+        }
+
+        .waste-item__content {
+            flex: 1;
+        }
+
+        .waste-item__title {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+            margin: 0 0 var(--space-1) 0;
+        }
+
+        .waste-item__description {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-container {
+                padding: var(--space-4);
+            }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="top-bar__left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L8 16L16 24L24 16L16 8Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#6366F1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo__text">ERP Kaizen</span>
+            </div>
+            <button class="search-trigger" id="searchTrigger" aria-label="Apri ricerca globale">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="9" r="6"/>
+                    <path d="M14 14l4 4"/>
+                </svg>
+                <span>Cmd+K: cerca clienti, progetti, task...</span>
+            </button>
+        </div>
+        <div class="top-bar__right">
+            <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Notifiche">
+                <span class="icon icon-md icon-notification"></span>
+                <span class="badge">3</span>
+            </button>
+            <button class="icon-btn quick-actions-btn" id="quickActionsBtn" aria-label="Azioni rapide">
+                <span class="icon icon-md icon-add"></span>
+            </button>
+            <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Cambia tema">
+                <span class="icon icon-md icon-theme"></span>
+            </button>
+            <button class="user-menu" id="userMenuBtn" aria-label="Menu utente">
+                <div class="avatar">MR</div>
+                <span class="user-name">Mario Rossi</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 6l4 4 4-4"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav">
+                <a href="index.html" class="nav-item active">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <path d="M9 22V12h6v10"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                
+                <div class="nav-section">
+                    <div class="nav-section__title">👤 CLIENTI</div>
+                    <a href="clients.html" class="nav-item">
+                        <span>• Lista Clienti</span>
+                        <span class="count">12</span>
+                    </a>
+                    <a href="clients.html?status=active" class="nav-item">
+                        <span>• Attivi</span>
+                        <span class="count">10</span>
+                    </a>
+                    <a href="clients.html?status=archived" class="nav-item">
+                        <span>• Archivio</span>
+                        <span class="count">2</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📊 PROGETTI</div>
+                    <a href="projects.html?tab=active" class="nav-item">
+                        <span>• In Corso</span>
+                        <span class="count">5</span>
+                    </a>
+                    <a href="projects.html?tab=paused" class="nav-item">
+                        <span>• In Pausa</span>
+                        <span class="count">2</span>
+                    </a>
+                    <a href="projects.html?tab=completed" class="nav-item">
+                        <span>• Completati</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">👥 TEAM</div>
+                    <a href="team.html" class="nav-item"><span>• Gestione Team</span></a>
+                    <a href="team.html?tab=skills" class="nav-item"><span>• Skills Matrix</span></a>
+                    <a href="team.html?tab=capacity" class="nav-item"><span>• Capacity Planning</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">💡 KAIZEN</div>
+                    <a href="kaizen.html" class="nav-item"><span>• Dashboard</span></a>
+                    <a href="kaizen.html?tab=wastes" class="nav-item"><span>• Sprechi</span></a>
+                    <a href="kaizen.html?tab=suggestions" class="nav-item"><span>• Suggerimenti</span></a>
+                    <a href="kaizen.html?tab=metrics" class="nav-item"><span>• Metriche</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">🎯 WORKFLOW</div>
+                    <a href="kanban.html" class="nav-item"><span>• Kanban</span></a>
+                    <a href="timeline.html" class="nav-item"><span>• Timeline</span></a>
+                    <a href="ram-matrix.html" class="nav-item"><span>• RAM Matrix</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📝 CONTENUTI</div>
+                    <a href="content.html" class="nav-item"><span>• Calendar</span></a>
+                    <a href="content.html?tab=wip" class="nav-item"><span>• In Lavorazione</span></a>
+                    <a href="content.html?tab=published" class="nav-item"><span>• Pubblicati</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">📊 REPORTS</div>
+                    <a href="reports.html" class="nav-item"><span>• Analytics</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section__title">⚙️ ADMIN</div>
+                    <a href="settings.html?tab=templates" class="nav-item"><span>• Template</span></a>
+                    <a href="settings.html" class="nav-item"><span>• Settings</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="dashboard-container">
+                <!-- Dashboard Header -->
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">📊 Dashboard</h1>
+                    <p class="dashboard-subtitle">Panoramica generale del tuo ERP Kaizen</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card__header">
+                            <div class="stat-card__icon stat-card__icon--primary">
+                                <span class="icon icon-xl icon-clients"></span>
+                            </div>
+                        </div>
+                        <h3 class="stat-card__value">12</h3>
+                        <p class="stat-card__label">Clienti Attivi</p>
+                        <div class="stat-card__change stat-card__change--positive">
+                            +2 questo mese
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card__header">
+                            <div class="stat-card__icon stat-card__icon--success">
+                                <span class="icon icon-xl icon-projects"></span>
+                            </div>
+                        </div>
+                        <h3 class="stat-card__value">7</h3>
+                        <p class="stat-card__label">Progetti in Corso</p>
+                        <div class="stat-card__change stat-card__change--positive">
+                            +1 questa settimana
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card__header">
+                            <div class="stat-card__icon stat-card__icon--warning">
+                                <span class="icon icon-xl icon-kanban"></span>
+                            </div>
+                        </div>
+                        <h3 class="stat-card__value">23</h3>
+                        <p class="stat-card__label">Task in Progress</p>
+                        <div class="stat-card__change stat-card__change--negative">
+                            -3 oggi
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card__header">
+                            <div class="stat-card__icon stat-card__icon--info">
+                                <span class="icon icon-xl icon-team"></span>
+                            </div>
+                        </div>
+                        <h3 class="stat-card__value">8</h3>
+                        <p class="stat-card__label">Team Members</p>
+                        <div class="stat-card__change stat-card__change--positive">
+                            +1 nuovo membro
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Grid -->
+                <div class="content-grid">
+                    <!-- Priority Tasks -->
+                    <div class="priority-tasks">
+                        <div class="section-header">
+                            <h2 class="section-title">🔥 Task Prioritari</h2>
+                            <button class="btn btn--secondary btn--sm">
+                                <span class="icon icon-sm icon-kanban"></span>
+                                Vedi Kanban
+                            </button>
+                        </div>
+
+                        <div class="task-list">
+                            <div class="task-card">
+                                <div class="task-card__header">
+                                    <div class="task-badge task-badge--r">R</div>
+                                    <div class="task-card__content">
+                                        <h4 class="task-card__title">Payment API Integration</h4>
+                                        <p class="task-card__meta">E-commerce Moda XYZ • Scadenza: 16 Ott</p>
+                                    </div>
+                                </div>
+                                <div class="task-card__actions">
+                                    <button class="btn btn--success btn--xs">
+                                        <span class="icon icon-xs icon-confirm"></span>
+                                        Start
+                                    </button>
+                                    <button class="btn btn--secondary btn--xs">
+                                        <span class="icon icon-xs icon-edit"></span>
+                                        Review
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="task-card">
+                                <div class="task-card__header">
+                                    <div class="task-badge task-badge--a">A</div>
+                                    <div class="task-card__content">
+                                        <h4 class="task-card__title">Checkout UI Redesign</h4>
+                                        <p class="task-card__meta">E-commerce Moda XYZ • Scadenza: 17 Ott</p>
+                                    </div>
+                                </div>
+                                <div class="task-card__actions">
+                                    <button class="btn btn--success btn--xs">
+                                        <span class="icon icon-xs icon-confirm"></span>
+                                        Complete
+                                    </button>
+                                    <button class="btn btn--secondary btn--xs">
+                                        <span class="icon icon-xs icon-comment"></span>
+                                        Comments
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="task-card">
+                                <div class="task-card__header">
+                                    <div class="task-badge task-badge--r">R</div>
+                                    <div class="task-card__content">
+                                        <h4 class="task-card__title">Test Suite Setup</h4>
+                                        <p class="task-card__meta">E-commerce Moda XYZ • Scadenza: 18 Ott</p>
+                                    </div>
+                                </div>
+                                <div class="task-card__actions">
+                                    <button class="btn btn--success btn--xs">
+                                        <span class="icon icon-xs icon-confirm"></span>
+                                        Start
+                                    </button>
+                                    <button class="btn btn--secondary btn--xs">
+                                        <span class="icon icon-xs icon-edit"></span>
+                                        Review
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Cards -->
+                    <div>
+                        <div class="project-card">
+                            <div class="project-card__header">
+                                <h3 class="project-card__title">E-commerce Moda XYZ</h3>
+                                <div class="project-card__status">
+                                    <div class="status-indicator status-indicator--green"></div>
+                                    <span>On Track</span>
+                                </div>
+                            </div>
+                            <div class="project-card__progress">
+                                <div class="progress-bar">
+                                    <div class="progress-bar__fill" style="width: 75%"></div>
+                                </div>
+                                <div class="project-card__meta">
+                                    <span>75% completato</span>
+                                    <span>+2 giorni</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-card__header">
+                                <h3 class="project-card__title">App Mobile Fitness</h3>
+                                <div class="project-card__status">
+                                    <div class="status-indicator status-indicator--yellow"></div>
+                                    <span>At Risk</span>
+                                </div>
+                            </div>
+                            <div class="project-card__progress">
+                                <div class="progress-bar">
+                                    <div class="progress-bar__fill" style="width: 45%"></div>
+                                </div>
+                                <div class="project-card__meta">
+                                    <span>45% completato</span>
+                                    <span>-3 giorni</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Widgets -->
+                <div class="content-grid">
+                    <!-- Team Velocity -->
+                    <div class="team-velocity">
+                        <div class="section-header">
+                            <h2 class="section-title">📈 Team Velocity</h2>
+                        </div>
+                        <div class="velocity-chart">
+                            <div class="velocity-bar" style="height: 60%"></div>
+                            <div class="velocity-bar" style="height: 80%"></div>
+                            <div class="velocity-bar" style="height: 45%"></div>
+                            <div class="velocity-bar velocity-bar--current" style="height: 90%"></div>
+                        </div>
+                        <div class="project-card__meta">
+                            <span>Velocità corrente: 90 story points</span>
+                            <span class="stat-card__change stat-card__change--positive">+10.5%</span>
+                        </div>
+                    </div>
+
+                    <!-- Waste Detection -->
+                    <div class="waste-detection">
+                        <div class="section-header">
+                            <h2 class="section-title">⚠️ Rilevamento Sprechi</h2>
+                        </div>
+                        <div class="waste-item">
+                            <div class="waste-item__icon waste-item__icon--warning">
+                                <span class="icon icon-md icon-warning"></span>
+                            </div>
+                            <div class="waste-item__content">
+                                <h4 class="waste-item__title">Overproduction</h4>
+                                <p class="waste-item__description">Troppi task in parallelo nel progetto E-commerce</p>
+                            </div>
+                        </div>
+                        <div class="waste-item">
+                            <div class="waste-item__icon waste-item__icon--warning">
+                                <span class="icon icon-md icon-warning"></span>
+                            </div>
+                            <div class="waste-item__content">
+                                <h4 class="waste-item__title">Waiting</h4>
+                                <p class="waste-item__description">3 task in attesa di review da 2+ giorni</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Global Search Modal -->
+    <div class="modal" id="searchModal" role="dialog" aria-modal="true">
+        <div class="modal__overlay" id="searchOverlay"></div>
+        <div class="modal__content modal__content--search">
+            <div class="search-modal">
+                <div class="search-modal__input-wrapper">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="9" r="6"/>
+                        <path d="M14 14l4 4"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        class="search-modal__input" 
+                        id="searchInput"
+                        placeholder="Cerca clienti, progetti, task..."
+                        autocomplete="off"
+                    >
+                    <kbd class="kbd">Esc</kbd>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="dropdown-panel" id="notificationPanel">
+        <div class="panel-header">
+            <h3>🔔 Notifiche</h3>
+        </div>
+        <div class="notification-list">
+            <div class="notification notification--info">
+                <div class="notification__icon">👤</div>
+                <div class="notification__content">
+                    <div class="notification__title">Nuovo cliente aggiunto</div>
+                    <div class="notification__meta">1h fa</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="dropdown-panel" id="quickActionsPanel">
+        <div class="panel-header">
+            <h3>⚡ Quick Actions</h3>
+        </div>
+        <div class="quick-actions-grid">
+            <button class="quick-action" onclick="window.location.href='clients.html'">
+                <span class="quick-action__icon">👤</span>
+                <span class="quick-action__text">Nuovo Cliente</span>
+            </button>
+            <button class="quick-action">
+                <span class="quick-action__icon">📊</span>
+                <span class="quick-action__text">Nuovo Progetto</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-cWevHwZ5C8V_GNuW9ixUFQgmHisegtg",
+            authDomain: "artboundless-2b45c.firebaseapp.com",
+            projectId: "artboundless-2b45c",
+            storageBucket: "artboundless-2b45c.firebasestorage.app",
+            messagingSenderId: "1086425882203",
+            appId: "1:1086425882203:web:dde4b5f77c4c1860aba97e"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        // Make Firebase available globally
+        window.firebase = { app, auth, db, storage };
+    </script>
+    
+    <script src="js/firebase-integration.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Dashboard specific interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📊 Dashboard loaded successfully');
+            
+            // Add click handlers for stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    console.log('📈 Stat card clicked');
+                    // Add visual feedback
+                    card.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Add click handlers for task cards
+            const taskCards = document.querySelectorAll('.task-card');
+            taskCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.task-card__actions')) {
+                        console.log('📋 Task card clicked');
+                        // Navigate to kanban or task detail
+                        window.location.href = 'kanban.html';
+                    }
+                });
+            });
+            
+            // Add click handlers for project cards
+            const projectCards = document.querySelectorAll('.project-card');
+            projectCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    console.log('📊 Project card clicked');
+                    // Navigate to project detail
+                    window.location.href = 'projects.html';
+                });
+            });
+        });
+    </script>
+  </body>
+</html>
